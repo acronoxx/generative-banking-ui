@@ -1,5 +1,6 @@
 # Environnement Python
 .venv/
+venv/
 
 # Fichiers Python temporaires
 __pycache__/
@@ -7,29 +8,27 @@ __pycache__/
 
 # Variables d'environnement et secrets
 .env
+.env.*
+!.env.example
 
 # Tests et outils
 .pytest_cache/
 .ruff_cache/
 
-.env.*
-!.env.example
-
-# Expérimentations : environnements, dépendances et traces locales
-experiments/**/venv/
-experiments/**/env/
+# Front-end et TypeScript : dépendances, builds et caches
 node_modules/
-.crewai/
-
-# Front-end et TypeScript : builds et caches
 dist/
 *.tsbuildinfo
 *.log
 
-# Java (Maven)
-target/
+# Base de données : sauvegardes et exports locaux
+generative_banking_ui.backup
+*.dump
+*.sql
 
-# Fichiers de compilation LaTeX
+# Sources LaTeX des documents (seuls les PDF sont versionnés)
+docs/etat_de_l_art/
+*.tex
 *.aux
 *.fdb_latexmk
 *.fls
@@ -38,16 +37,3 @@ target/
 *.out
 *.toc
 *.synctex.gz
-
-generative_banking_ui.backup
-*.dump
-*.sql
-
-# Sources LaTeX de l'état de l'art : seul le PDF (docs/etat_de_l_art.pdf) est versionné
-docs/etat_de_l_art/
-*.tex
-
-# Base locale des traces de Phoenix (essai d'observabilité)
-experiments/observabilite/donnees-phoenix/
-
-.ruff_cache/
