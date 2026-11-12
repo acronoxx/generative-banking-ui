@@ -1,0 +1,11 @@
+.welcome {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+/* The input stays at the bottom of the panel, as in the conversation view. */
+.input {
+  margin-top: auto;
+}

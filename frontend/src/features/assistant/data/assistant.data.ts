@@ -1,11 +1,4 @@
-import type { Conversation, QuickAction } from '../types'
-
-export const initialConversations: Conversation[] = [
-  { id: 'account', title: 'Mon compte', icon: 'bank', messages: [] },
-  { id: 'transfer', title: 'Virement à Pierre', icon: 'transfer', messages: [] },
-  { id: 'accounts', title: 'Consulter mes comptes', icon: 'bank', messages: [] },
-  { id: 'statement', title: 'Demander un relevé', icon: 'file', messages: [] },
-]
+import type { QuickAction } from '../types'
 
 export const quickActions: QuickAction[] = [
   {

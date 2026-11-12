@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { Icon } from '../../../components/ui/Icon'
 import type { IconName } from '../../../components/ui/Icon'
 import type { BankingAdvisor } from '../types'
@@ -21,11 +22,11 @@ export function ProfileSidebar({ advisor, section, onUnavailable }: Props) {
         {links.map((link) => link.id === 'documents' || link.id === 'alertes' ? (
           <button type="button" key={link.id} onClick={onUnavailable}><Icon name={link.icon} size={17} />{link.label}</button>
         ) : (
-          <a key={link.id} href={`#/profil/${link.id}`} className={section === link.id ? styles.selected : undefined}
+          <Link key={link.id} to={`/profil/${link.id}`} className={section === link.id ? styles.selected : undefined}
             aria-current={section === link.id ? 'location' : undefined}>
             <Icon name={link.icon} size={17} />{link.label}
             {link.id === 'securite' && <span className={styles.badge}>Démo</span>}
-          </a>
+          </Link>
         ))}
       </nav>
       <section className={styles.panel} aria-labelledby="advisor-title">

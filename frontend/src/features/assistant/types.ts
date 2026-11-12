@@ -1,17 +1,9 @@
 import type { IconName } from '../../components/ui/Icon'
 
-export type Message = {
-  id: string
-  role: 'user' | 'assistant'
-  text: string
-  attachmentName?: string
-}
-
+// A conversation of the sidebar = a CopilotKit thread (id = threadId).
 export type Conversation = {
   id: string
   title: string
-  icon: IconName
-  messages: Message[]
 }
 
 export type QuickAction = {

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { Icon } from '../components/ui/Icon'
 import type { InformationTopic } from '../data/information'
 import { BankingPreferences } from '../features/profile/components/BankingPreferences'
@@ -30,7 +31,7 @@ export function ProfilePage({ hidden, section, onInformation }: Props) {
   return (
     <main hidden={hidden} className={`page-container ${styles.main}`} aria-labelledby="profile-title">
       <div className={styles.pageHeading}>
-        <nav className={styles.breadcrumb} aria-label="Fil d’Ariane"><a href="#/accueil">Espace Client</a><span aria-hidden="true">/</span><span aria-current="page">Profil & Paramètres</span></nav>
+        <nav className={styles.breadcrumb} aria-label="Fil d’Ariane"><Link to="/">Espace Client</Link><span aria-hidden="true">/</span><span aria-current="page">Profil & Paramètres</span></nav>
         <div className={styles.headingRow}>
           <div>
             <div className={styles.titleRow}><h1 id="profile-title" tabIndex={-1}>Mon profil</h1>{profile?.certified && <span className={ui.badge}>● Compte certifié DSP2 · Démo</span>}</div>

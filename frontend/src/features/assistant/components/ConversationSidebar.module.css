@@ -65,7 +65,15 @@
   display: grid;
   gap: 4px;
   max-height: 340px;
+  overflow-x: hidden;
   overflow-y: auto;
+}
+
+/* min-width: 0 lets a row be narrower than its title: the title is then cut
+   with « … » (.conversation span) instead of widening the list (horizontal scrollbar). */
+.list li,
+.conversation {
+  min-width: 0;
 }
 
 .conversation {
@@ -98,6 +106,54 @@
   background: #ffffff70;
 }
 
+/* Delete button: on the right of each row, shown when the row is hovered or focused
+   (always shown on touch screens, which have no hover). Room is kept for it in the row. */
+.item {
+  position: relative;
+}
+
+.item .conversation {
+  padding-right: 34px;
+}
+
+.delete {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-muted);
+  opacity: 0;
+  transform: translateY(-50%);
+  transition: opacity .15s, background .15s;
+}
+
+.item:hover .delete,
+.item:focus-within .delete {
+  opacity: 1;
+}
+
+.delete:hover {
+  color: var(--color-danger);
+  background: var(--color-purple-light);
+}
+
+.delete:disabled {
+  display: none;
+}
+
+@media (hover: none) {
+  .delete {
+    opacity: 1;
+  }
+}
+
 .selected {
   padding-inline: 10px;
   border-color: var(--color-action-border);
@@ -105,12 +161,6 @@
   color: var(--color-purple);
   font-size: 13px;
   font-weight: 500;
-}
-
-.date {
-  margin: 9px 0 8px;
-  font-size: 12px;
-  color: var(--color-muted);
 }
 
 .empty {
@@ -188,12 +238,14 @@
     margin-bottom: 8px;
   }
 
+  /* Mobile: one row of conversations, scrolled by swiping (scrollbar hidden) */
   .list {
     display: flex;
     overflow-x: auto;
     padding-bottom: 4px;
     gap: 8px;
     max-height: none;
+    scrollbar-width: none;
   }
 
   .list li {
@@ -207,8 +259,15 @@
     background: #ffffff80;
   }
 
-  .date, .tip {
+  .tip {
     display: none;
   }
 
+}
+
+/* While the agent answers, the other conversations cannot be opened. */
+.newConversation:disabled,
+.conversation:disabled {
+  cursor: default;
+  opacity: .55;
 }

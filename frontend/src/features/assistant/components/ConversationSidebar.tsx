@@ -8,7 +8,10 @@ type ConversationSidebarProps = {
   activeId: string
   onSelect: (id: string) => void
   onNew: () => void
+  onDelete: (id: string) => void
   onGuide: () => void
+  // True while the agent answers: changing conversation is not possible then
+  busy: boolean
 }
 
 export function ConversationSidebar({
@@ -16,7 +19,9 @@ export function ConversationSidebar({
   activeId,
   onSelect,
   onNew,
+  onDelete,
   onGuide,
+  busy,
 }: ConversationSidebarProps) {
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState('')
@@ -26,7 +31,7 @@ export function ConversationSidebar({
 
   return (
     <aside className={styles.sidebar} aria-label="Historique des conversations">
-      <button type="button" className={styles.newConversation} onClick={onNew}>
+      <button type="button" className={styles.newConversation} onClick={onNew} disabled={busy}>
         <Icon name="plus" size={22} />
         Nouvelle conversation
       </button>
@@ -60,23 +65,33 @@ export function ConversationSidebar({
           />
         )}
         <ul className={styles.list}>
-          {filteredConversations.map((conversation, index) => (
-            <li key={conversation.id}>
-              {index === 1 && <p className={styles.date}>Aujourd’hui</p>}
+          {filteredConversations.map((conversation) => (
+            <li key={conversation.id} className={styles.item}>
               <button
                 type="button"
                 className={`${styles.conversation} ${conversation.id === activeId ? styles.selected : ''}`}
                 onClick={() => onSelect(conversation.id)}
+                disabled={busy && conversation.id !== activeId}
                 aria-current={conversation.id === activeId ? 'true' : undefined}
                 title={conversation.title}
               >
-                <Icon name={conversation.icon} size={16} />
+                <Icon name="agent" size={16} />
                 <span>{conversation.title}</span>
+              </button>
+              <button
+                type="button"
+                className={styles.delete}
+                onClick={() => onDelete(conversation.id)}
+                disabled={busy}
+                aria-label={`Supprimer la conversation « ${conversation.title} »`}
+                title="Supprimer la conversation"
+              >
+                <Icon name="close" size={14} />
               </button>
             </li>
           ))}
         </ul>
-        {filteredConversations.length === 0 && <p className={styles.empty}>Aucune conversation trouvée.</p>}
+        {query && filteredConversations.length === 0 && <p className={styles.empty}>Aucune conversation trouvée.</p>}
       </div>
       <div className={styles.tip}>
         <div className={styles.tipTitle}>

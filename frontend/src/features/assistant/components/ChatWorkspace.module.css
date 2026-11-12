@@ -10,44 +10,24 @@
 }
 
 .assistant {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
+  min-height: 0;
 }
 
-.content {
+/* CopilotChat root: takes all the height of the panel; its message list scrolls inside. */
+.chat {
+  flex: 1;
+  min-height: 0;
   padding: 24px 51px 22px 40px;
 }
 
-/* Desktop: the workspace fills the free height of the page (HomePage.module.css),
-   the message list takes the remaining space and the composer stays at the bottom. */
+/* Desktop: the workspace fills the free height of the page (HomePage.module.css). */
 @media (min-width: 761px) {
   .workspace {
     flex: 1;
   }
-
-  .assistant {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .content {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-
-  .bottom {
-    margin-top: auto;
-  }
-}
-
-.disclaimer {
-  margin-top: 11px;
-  color: var(--color-muted);
-  font-size: 10.5px;
-  line-height: 1.5;
-  text-align: center;
 }
 
 @media (max-width: 1100px) {
@@ -55,25 +35,25 @@
     grid-template-columns: 225px minmax(0, 1fr);
   }
 
-  .content {
+  .chat {
     padding: 24px;
   }
 }
 
+/* Mobile: the page scrolls, the chat gets a fixed share of the screen height. */
 @media (max-width: 760px) {
   .workspace {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
   }
+
+  .chat {
+    height: 75svh;
+  }
 }
 
 @media (max-width: 600px) {
-  .content {
+  .chat {
     padding: 22px 18px 20px;
-  }
-
-  .disclaimer {
-    font-size: 10px;
-    margin-top: 12px;
   }
 }

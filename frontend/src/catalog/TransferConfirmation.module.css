@@ -1,0 +1,57 @@
+.transfer {
+  max-width: 420px;
+  border-color: var(--color-action-border);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 0;
+}
+
+.summary dt {
+  color: var(--color-muted);
+}
+
+.summary dd {
+  margin: 0;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.amount {
+  font-size: 16px;
+  font-weight: 650;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.form input {
+  min-height: 38px;
+  padding: 8px 10px;
+  border: 1px solid var(--color-action-border);
+  border-radius: var(--radius-control);
+  font: inherit;
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: 13px;
+}
+
+.done {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-control);
+  background: var(--color-success-light);
+  color: var(--color-success);
+  font-weight: 600;
+}

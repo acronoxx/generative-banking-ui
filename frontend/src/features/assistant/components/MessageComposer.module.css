@@ -41,21 +41,6 @@
   padding-top: 4px;
 }
 
-.attach {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--color-purple);
-  font-size: 12px;
-}
-
-.attach:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
 
 .send {
   display: flex;
@@ -75,25 +60,6 @@
   filter: brightness(1.07);
 }
 
-.attachment {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  align-self: flex-start;
-  max-width: 100%;
-  margin-block: 6px;
-  padding: 3px 8px;
-  border-radius: 6px;
-  color: var(--color-purple);
-  background: var(--color-purple-light);
-  font-size: 12px;
-}
-
-.attachment span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
 
 @media (max-width: 600px) {
   .composer {
@@ -105,4 +71,35 @@
     font-size: 13px;
   }
 
+}
+
+.wrapper {
+  width: 100%;
+}
+
+.send:disabled {
+  cursor: default;
+  filter: grayscale(.6);
+  opacity: .6;
+}
+
+.status {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* Moved from ChatWorkspace.module.css with the disclaimer. */
+.disclaimer {
+  margin-top: 11px;
+  color: var(--color-muted);
+  font-size: 10.5px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .disclaimer {
+    font-size: 10px;
+    margin-top: 12px;
+  }
 }

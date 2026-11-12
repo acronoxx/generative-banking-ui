@@ -1,89 +1,84 @@
 import { useEffect, useRef } from 'react'
-import type { RefObject } from 'react'
 import { Icon } from '../../../components/ui/Icon'
+import { usePromptPrefill } from '../promptPrefill'
 import styles from './MessageComposer.module.css'
 
+// "input" slot of CopilotChat: CopilotChat renders this component and gives it
+// the text (value / onChange) and the actions (send, stop). It ignores the other props.
 type MessageComposerProps = {
-  draft: string
-  attachment: File | null
-  inputRef: RefObject<HTMLTextAreaElement | null>
-  onDraftChange: (value: string) => void
-  onAttachmentChange: (file: File | null) => void
-  onSend: () => void
+  value?: string
+  onChange?: (value: string) => void
+  // Undefined while the page is not connected to the CopilotKit runtime yet
+  onSubmitMessage?: (value: string) => void
+  onStop?: () => void
+  isRunning?: boolean
 }
 
-export function MessageComposer({
-  draft,
-  attachment,
-  inputRef,
-  onDraftChange,
-  onAttachmentChange,
-  onSend,
-}: MessageComposerProps) {
-  const fileInputRef = useRef<HTMLInputElement>(null)
+export function MessageComposer({ value = '', onChange, onSubmitMessage, onStop, isRunning = false }: MessageComposerProps) {
+  const inputRef = useRef<HTMLTextAreaElement>(null)
+  const { pendingPrompt, setPendingPrompt } = usePromptPrefill()
+  const connected = onSubmitMessage !== undefined
+  const canSend = connected && !isRunning && value.trim() !== ''
 
+  // A quick action was chosen: put its text in the input and focus it.
   useEffect(() => {
-    if (!attachment && fileInputRef.current) fileInputRef.current.value = ''
-  }, [attachment])
+    if (pendingPrompt === null) return
+    onChange?.(pendingPrompt)
+    setPendingPrompt(null)
+    inputRef.current?.focus()
+  }, [pendingPrompt, onChange, setPendingPrompt])
+
+  function send() {
+    if (canSend) onSubmitMessage?.(value.trim())
+  }
 
   return (
-    <form
-      className={styles.composer}
-      onSubmit={(event) => {
-        event.preventDefault()
-        onSend()
-      }}
-    >
-      <label htmlFor="assistant-message" className="sr-only">
-        Votre demande à l’assistant bancaire
-      </label>
-      <textarea
-        id="assistant-message"
-        ref={inputRef}
-        value={draft}
-        rows={2}
-        onChange={(event) => onDraftChange(event.target.value)}
-        placeholder="Dites par exemple : « Je veux faire un virement à … »…"
-        aria-describedby="assistant-disclaimer"
-        onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
-            event.preventDefault()
-            onSend()
-          }
+    <div className={styles.wrapper}>
+      <form
+        className={styles.composer}
+        onSubmit={(event) => {
+          event.preventDefault()
+          send()
         }}
-      />
-      {attachment && (
-        <div className={styles.attachment}>
-          <Icon name="file" size={15} />
-          <span>{attachment.name}</span>
-          <button
-            type="button"
-            className="icon-button"
-            onClick={() => onAttachmentChange(null)}
-            aria-label="Retirer le fichier joint"
-          >
-            <Icon name="close" size={14} />
-          </button>
-        </div>
-      )}
-      <div className={styles.actions}>
-        <input
-          className="sr-only"
-          ref={fileInputRef}
-          type="file"
-          tabIndex={-1}
-          aria-label="Sélectionner un fichier à joindre"
-          onChange={(event) => onAttachmentChange(event.target.files?.[0] ?? null)}
+      >
+        <label htmlFor="assistant-message" className="sr-only">
+          Votre demande à l’assistant bancaire
+        </label>
+        <textarea
+          id="assistant-message"
+          ref={inputRef}
+          value={value}
+          rows={2}
+          onChange={(event) => onChange?.(event.target.value)}
+          placeholder="Dites par exemple : « Je veux faire un virement à … »…"
+          aria-describedby="assistant-disclaimer"
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+              event.preventDefault()
+              send()
+            }
+          }}
         />
-        <button type="button" className={styles.attach} onClick={() => fileInputRef.current?.click()}>
-          <Icon name="paperclip" size={20} />
-          Joindre un fichier
-        </button>
-        <button type="submit" className={styles.send} disabled={!draft.trim() && !attachment}>
-          Envoyer
-          <Icon name="arrow-up" size={17} />
-        </button>
-      </div>
-    </form>
+        <div className={styles.actions}>
+          <span className={styles.status} role="status">
+            {!connected && 'Connexion à l’assistant…'}
+          </span>
+          {isRunning ? (
+            <button type="button" className={styles.send} onClick={onStop}>
+              Arrêter
+              <Icon name="close" size={17} />
+            </button>
+          ) : (
+            <button type="submit" className={styles.send} disabled={!canSend}>
+              Envoyer
+              <Icon name="arrow-up" size={17} />
+            </button>
+          )}
+        </div>
+      </form>
+      <p id="assistant-disclaimer" className={styles.disclaimer}>
+        Vérifiez les informations sensibles avant validation.
+      </p>
+    </div>
   )
 }

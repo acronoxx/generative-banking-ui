@@ -1,0 +1,62 @@
+/* Styles shared by the components of the catalog, with the tokens of the app (tokens.css). */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.title {
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.muted {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.button, .primaryButton {
+  min-height: 36px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-action-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-purple);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.button:hover {
+  background: var(--color-purple-light);
+}
+
+.primaryButton {
+  border-color: var(--color-purple);
+  background: var(--color-purple);
+  color: var(--color-white);
+}
+
+.primaryButton:hover {
+  background: var(--color-purple-dark);
+}
+
+.button:disabled, .primaryButton:disabled {
+  cursor: default;
+  opacity: .5;
+}

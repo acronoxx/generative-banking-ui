@@ -1,48 +1,37 @@
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useState } from 'react'
+import { useMatch } from 'react-router'
 import { Header } from './components/layout/Header'
 import { Footer } from './components/layout/Footer'
+import { SkipLink } from './components/layout/SkipLink'
 import { InformationDialog } from './components/InformationDialog'
 import type { InformationTopic } from './data/information'
 import { HomePage } from './pages/HomePage'
 import { ProfilePage } from './pages/ProfilePage'
-import styles from './App.module.css'
 
-function subscribeToNavigation(callback: () => void) {
-  window.addEventListener('hashchange', callback)
-  return () => window.removeEventListener('hashchange', callback)
-}
-
-function getRoute() { return window.location.hash }
-
+// Routes: "/" (home, with the chat) and "/profil" or "/profil/<section>".
 export default function App() {
-  const route = useSyncExternalStore(subscribeToNavigation, getRoute)
-  const activePage = route.split('/')[1] === 'profil' ? 'profile' : 'home'
+  const profileMatch = useMatch('/profil/:section?')
+  const activePage = profileMatch ? 'profile' : 'home'
+  const section = profileMatch?.params.section ?? ''
   const [informationTopic, setInformationTopic] = useState<InformationTopic | null>(null)
 
+  // After each navigation: tab title, focus on the page title (announced by screen readers), back to the top.
   useEffect(() => {
     document.title = activePage === 'profile' ? 'Mon profil | SoprIA' : 'Accueil | SoprIA'
-    const section = route.split('/')[2]
-    // ProfilePage waits for its data before focusing a directly linked section.
-    if (section && activePage === 'profile') return
-    const target = document.querySelector<HTMLElement>('main:not([hidden]) h1')
-    // Hash routes also support direct links, browser back and keyboard navigation.
-    target?.focus({ preventScroll: true })
-    if (route.startsWith('#/')) window.scrollTo(0, 0)
-  }, [route, activePage])
+    // A link to a profile section: ProfilePage focuses that section once its data is loaded.
+    if (section) return
+    document.querySelector<HTMLElement>('main:not([hidden]) h1')?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [activePage, section])
 
+  // Both pages stay mounted (the inactive one is only hidden), so the conversation
+  // is not lost when going to the profile and back.
   return (
     <div className="app-shell">
-      <a href={activePage === 'home' ? '#assistant-message' : '#profile-title'} className={styles.skipLink} onClick={(event) => {
-        event.preventDefault()
-        const target = document.getElementById(activePage === 'home' ? 'assistant-message' : 'profile-title')
-        target?.focus()
-        target?.scrollIntoView({ block: 'center' })
-      }}>
-        {activePage === 'home' ? 'Aller à la saisie du message' : 'Aller au contenu du profil'}
-      </a>
-      <Header activePage={activePage} onHelp={() => setInformationTopic('help')} />
+      <SkipLink activePage={activePage} />
+      <Header onHelp={() => setInformationTopic('help')} />
       <HomePage hidden={activePage !== 'home'} onGuide={() => setInformationTopic('prompts')} />
-      <ProfilePage hidden={activePage !== 'profile'} section={route.split('/')[2] || ''} onInformation={setInformationTopic} />
+      <ProfilePage hidden={activePage !== 'profile'} section={section} onInformation={setInformationTopic} />
       <Footer onInformation={setInformationTopic} />
       <InformationDialog topic={informationTopic} onClose={() => setInformationTopic(null)} />
     </div>
