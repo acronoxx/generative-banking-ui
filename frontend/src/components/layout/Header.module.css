@@ -1,0 +1,181 @@
+.header {
+  position: relative;
+  padding-bottom: 4px;
+  background: var(--color-white);
+}
+
+/* Bottom border: the brand colors slowly flow from left to right.
+   The gradient is symmetric and twice as wide as the header, so the loop has no visible jump. */
+.header::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4e1d80, #d50032, #f58b00, #d50032, #4e1d80);
+  background-size: 200% 100%;
+  animation: brand-flow 8s linear infinite;
+}
+
+@keyframes brand-flow {
+  to {
+    background-position: 200% 0;
+  }
+}
+
+/* Brand on the left, navigation centered, actions on the right, always on one row.
+   The two side columns always have the same width (minmax(0, 1fr)),
+   so the navigation stays exactly in the middle of the header. */
+.inner {
+  height: 72px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(12px, 2vw, 24px);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1.6vw, 24px);
+  width: fit-content;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.divider {
+  width: 1px;
+  height: 27px;
+  background: var(--color-border);
+}
+
+.product {
+  font-size: clamp(17px, 1.8vw, 25px);
+  font-weight: 650;
+  letter-spacing: -.5px;
+}
+
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.5vw, 40px);
+}
+
+/* Links sized for the desktop (17px) and shrinking down to 14px on phones,
+   with padding so the clickable area is larger than the text. */
+.navigation a {
+  position: relative;
+  display: inline-grid;
+  justify-items: center;
+  padding: 8px clamp(6px, 1vw, 14px);
+  border-radius: var(--radius-control);
+  color: var(--color-muted);
+  font-size: clamp(14px, .6vw + 8px, 17px);
+  font-weight: 500;
+  text-decoration: none;
+  transition: color .15s, background .15s;
+}
+
+/* Invisible bold copy of the label: the link is always as wide as its bold version. */
+.navigation a::before {
+  content: attr(data-label);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 650;
+}
+
+.navigation a:hover {
+  background: var(--color-purple-light);
+}
+
+.navigation .active {
+  color: var(--color-purple);
+  font-weight: 650;
+}
+
+/* Underline of the active page, just below the link text. */
+.active::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  inset-inline: clamp(6px, 1vw, 14px);
+  height: 3px;
+  border-radius: 2px;
+  background: var(--color-purple);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.help {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-action-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-purple);
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 500;
+  transition: background .15s;
+}
+
+.help:hover {
+  background: var(--color-purple-light);
+}
+
+.help:hover, .navigation a:hover {
+  color: var(--color-purple-dark);
+}
+
+@media (max-width: 760px) {
+  .inner {
+    height: 64px;
+  }
+
+  .divider {
+    height: 20px;
+  }
+
+  /* Icon only: the button keeps its accessible name (aria-label). */
+  .help {
+    padding: 8px;
+    font-size: 0;
+    gap: 0;
+  }
+}
+
+/* Very small phones: tighter brand so it does not touch the centered links. */
+@media (max-width: 420px) {
+  .brand > .divider {
+    display: none;
+  }
+
+  .navigation {
+    gap: 2px;
+  }
+
+  .navigation a {
+    padding-inline: 6px;
+  }
+
+  .active::after {
+    inset-inline: 6px;
+  }
+}
+
+@media (max-width: 360px) {
+  .product {
+    font-size: 16px;
+  }
+
+  .navigation a {
+    font-size: 13px;
+  }
+}

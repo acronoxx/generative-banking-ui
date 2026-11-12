@@ -1,0 +1,20 @@
+/* Column layout so the chat workspace can take all the free height (ChatWorkspace.module.css).
+   Small vertical margins: the chat gets as much height as possible. */
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-block: 20px;
+}
+
+@media (min-width: 1600px) {
+  .main {
+    padding-block: 24px;
+  }
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding-block: 16px;
+  }
+}

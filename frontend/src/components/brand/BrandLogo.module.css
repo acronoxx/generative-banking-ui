@@ -1,0 +1,32 @@
+/* The logo scales with the window width (between 16px and 32px):
+   the mark is sized in em so it follows the text size. */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  color: #1b1b20;
+  font-family: Arial, sans-serif;
+  font-size: clamp(16px, 2.2vw, 32px);
+  line-height: 1;
+  letter-spacing: -.02em;
+  white-space: nowrap;
+}
+
+.logo svg {
+  width: .9em;
+  height: .77em;
+  margin-inline: .12em;
+}
+
+/* Mobile: only the mark, without the "sopra" and "steria" words
+   (the accessible name stays "Sopra Steria" through aria-label). */
+@media (max-width: 760px) {
+  .logo > span {
+    display: none;
+  }
+
+  .logo svg {
+    width: 30px;
+    height: 25px;
+    margin-inline: 0;
+  }
+}
