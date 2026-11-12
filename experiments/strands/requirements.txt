@@ -1,3 +1,0 @@
-strands-agents[gemini]==1.61.1
-google-genai==2.31.0
-python-dotenv==1.2.4
