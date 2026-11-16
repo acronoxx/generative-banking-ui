@@ -1,0 +1,27 @@
+/* Same look as the other header buttons (Header.module.css .help, UiProfileMenu .trigger) */
+.button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-action-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-purple);
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .15s;
+}
+
+.button:hover {
+  background: var(--color-purple-light);
+  color: var(--color-purple-dark);
+}
+
+/* Small screens: icon only, the button keeps its accessible name (aria-label) */
+@media (max-width: 760px) {
+  .name {
+    display: none;
+  }
+}

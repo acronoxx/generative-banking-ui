@@ -3,19 +3,26 @@
 Run from this folder: python main.py (the backend must already be running).
 """
 
+import asyncio
+
+import uvicorn
+from ag_ui.core.types import RunAgentInput
+from ag_ui.encoder import EventEncoder
+from ag_ui_langgraph import LangGraphAgent
 from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
 
 import config
-from tools import SESSION_TOKEN_KEY
+from agent import build_agent
+from tools import SESSION_TOKEN, load_backend_tools
 
 
 def read_session_token(request: Request) -> str | None:
     """Return the Authorization header of the request ("Bearer <token>"), or None.
 
     The page sends it to the CopilotKit runtime, which forwards it to the agent by default.
-    To be decided: whether a session token is used (depends on the login mode).
     """
-    raise NotImplementedError
+    return request.headers.get("authorization")
 
 
 def create_app() -> FastAPI:
@@ -26,13 +33,32 @@ def create_app() -> FastAPI:
     3. declare our own AG-UI endpoint POST "/" (add_langgraph_fastapi_endpoint is not
        used: it drops the request headers, so the session token would be lost).
 
-    At each request, the endpoint clones the LangGraphAgent, stores the session token
-    in its run config (config["configurable"][SESSION_TOKEN_KEY]), runs it and streams
-    its steps (text, tool calls, A2UI messages) as AG-UI events (EventEncoder).
+    At each request, the endpoint clones the LangGraphAgent, sets the session token for the
+    tools (tools.SESSION_TOKEN, never in the run config), runs it and streams its steps
+    (text, tool calls, A2UI messages) as AG-UI events (EventEncoder).
     """
-    raise NotImplementedError
+    tools = asyncio.run(load_backend_tools())
+    # emit_raw_events=False: the raw LangGraph events are not needed by the page
+    agent = LangGraphAgent(name="agent_01", graph=build_agent(tools), emit_raw_events=False)
+    app = FastAPI()
+
+    @app.post("/")
+    async def run_agent(input_data: RunAgentInput, request: Request):
+        # Clone per request: LangGraphAgent keeps per-run state on the instance
+        run = agent.clone()
+        token = read_session_token(request)
+        encoder = EventEncoder(accept=request.headers.get("accept"))
+
+        async def events():
+            # Set here, in the context that runs the agent (the response is streamed later)
+            SESSION_TOKEN.set(token)
+            async for event in run.run(input_data):
+                yield encoder.encode(event)
+
+        return StreamingResponse(events(), media_type=encoder.get_content_type())
+
+    return app
 
 
 if __name__ == "__main__":
-    # uvicorn.run(create_app(), host="127.0.0.1", port=config.AGENT_PORT)
-    raise NotImplementedError
+    uvicorn.run(create_app(), host="127.0.0.1", port=config.AGENT_PORT)

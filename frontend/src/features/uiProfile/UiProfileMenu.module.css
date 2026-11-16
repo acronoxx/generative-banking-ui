@@ -1,0 +1,86 @@
+.root {
+  position: relative;
+}
+
+.trigger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-action-border);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-purple);
+  font-size: clamp(14px, 1.1vw, 16px);
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background .15s;
+}
+
+.trigger:hover {
+  background: var(--color-purple-light);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  display: grid;
+  gap: 2px;
+  width: 270px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  box-shadow: var(--shadow-panel);
+}
+
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-text);
+  text-align: left;
+}
+
+.option:hover,
+.option[aria-checked='true'] {
+  background: var(--color-purple-light);
+}
+
+.option strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 20px;
+  color: var(--color-purple);
+}
+
+.description {
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+/* Small screens: icon only, as for the help button */
+@media (max-width: 760px) {
+  .trigger {
+    padding: 8px;
+  }
+
+  .label,
+  .trigger > svg:last-child {
+    display: none;
+  }
+}

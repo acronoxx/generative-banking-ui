@@ -60,3 +60,14 @@
   cursor: default;
   opacity: .5;
 }
+
+/* Basic containers of A2UI (Column, Row): the renderer lays them out with inline styles and
+   no space between the children, so the cards touched each other. Only inside a surface. */
+:global([data-surface-id]) div[style*="flex-direction: column"] {
+  gap: 10px;
+}
+
+:global([data-surface-id]) div[style*="flex-direction: row"] {
+  flex-wrap: wrap;
+  gap: 10px;
+}

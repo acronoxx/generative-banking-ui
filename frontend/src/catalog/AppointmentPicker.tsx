@@ -3,11 +3,13 @@
 
 import { DynamicStringSchema } from '@copilotkit/a2ui-renderer'
 import { useState } from 'react'
-import { type CatalogEntry, props, z } from './schema'
+import { type CatalogEntry, bindable, formatSlot, props, z } from './schema'
 import ui from './catalog.module.css'
 import styles from './AppointmentPicker.module.css'
 
-type Props = { advisorName: string; specialisation?: string; slots: string[] }
+// Same fields as AppointmentSlot (backend/app/schemas/advisors.py)
+type Slot = { start: string; end: string }
+type Props = { advisorName: string; specialisation?: string | null; slots: Slot[] }
 
 function Picker({ props }: { props: Props }) {
   const [chosen, setChosen] = useState<string | null>(null)
@@ -23,8 +25,8 @@ function Picker({ props }: { props: Props }) {
       ) : (
         <div className={ui.buttons} role="group" aria-label="Créneaux disponibles">
           {props.slots.map((slot) => (
-            <button key={slot} type="button" className={ui.button} onClick={() => setChosen(slot)}>
-              {slot}
+            <button key={slot.start} type="button" className={ui.button} onClick={() => setChosen(formatSlot(slot.start))}>
+              {formatSlot(slot.start)}
             </button>
           ))}
         </div>
@@ -35,11 +37,15 @@ function Picker({ props }: { props: Props }) {
 
 export const AppointmentPicker: CatalogEntry = {
   definition: {
-    description: 'Advisor name and buttons to choose one of the appointment slots.',
+    description:
+      'Advisor name and buttons to choose one of the appointment slots. ' +
+      'Bind advisorName to the get_advisor result and slots to the whole get_appointment_slots result.',
     props: props({
-      advisorName: DynamicStringSchema.describe('Name of the advisor, as returned by get_advisor'),
-      specialisation: DynamicStringSchema.optional().describe('Specialisation of the advisor, if any'),
-      slots: z.array(z.string()).describe('Slots formatted in French, for example « jeudi 30/10 à 10h00 »'),
+      advisorName: DynamicStringSchema.describe('Name of the advisor: bind to name in the get_advisor result'),
+      specialisation: DynamicStringSchema.optional().describe('Specialisation: bind to specialisation in the get_advisor result'),
+      slots: bindable(z.array(z.object({ start: z.string(), end: z.string() }))).describe(
+        'Slots: bind to the get_appointment_slots result',
+      ),
     }),
   },
   render: Picker,

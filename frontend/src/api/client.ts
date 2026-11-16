@@ -2,25 +2,34 @@
 
 const BACKEND_URL = import.meta.env.VITE_BACKEND_URL
 
-// Session token of the connected customer, kept in memory only.
-// To be decided: the login mode. The login page (not written yet) will call setSessionToken.
+// Session token of the connected customer, kept in memory only (a reload asks to log in again).
+// Set by App.tsx after the login page (pages/LoginPage.tsx).
 let sessionToken: string | null = null
 
 export const setSessionToken = (token: string | null) => {
   sessionToken = token
 }
 
+// Authorization header of the connected customer, empty when nobody is connected.
+// Also sent to the CopilotKit runtime (main.tsx), which forwards it to the agent:
+// the agent gives it to the banking tools, never to the model.
+export const authorizationHeader = (): Record<string, string> =>
+  sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}
+
 // Errors are thrown with a message that can be shown to the customer as is.
-export async function post<T>(path: string, body?: unknown): Promise<T> {
+export const post = <T>(path: string, body?: unknown) => request<T>('POST', path, body)
+export const get = <T>(path: string) => request<T>('GET', path)
+
+async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<T> {
   if (!BACKEND_URL) throw new Error('Le service bancaire n’est pas configuré (VITE_BACKEND_URL manquant).')
 
   let response: Response
   try {
     response = await fetch(`${BACKEND_URL}/api${path}`, {
-      method: 'POST',
+      method,
       headers: {
         'Content-Type': 'application/json',
-        ...(sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {}),
+        ...authorizationHeader(),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
     })

@@ -4,31 +4,37 @@ The tools are not defined here: they are declared by the backend MCP server
 (backend/app/mcp/server.py), next to the data. This module only connects to it
 and converts its tools into LangChain tools.
 
-To be decided: the login mode (username and password, or sample profiles) and so
-whether a session token is used. The interceptor below is written for a token.
+The backend identifies the customer by the session token of the login page
+(demo mode: a sample customer chosen on the page), sent with each tool call.
 """
 
 from collections.abc import Awaitable, Callable
+from contextvars import ContextVar
 
 from langchain_core.tools import BaseTool
+from langchain_mcp_adapters.client import MultiServerMCPClient
 from langchain_mcp_adapters.interceptors import MCPToolCallRequest
 
 import config
 
-# Key of the run config where main.py stores the user's session token for the tools.
-# The run config is never sent to the model, nor to the page, nor to the traces.
-SESSION_TOKEN_KEY = "auth_token"
+# Session token of the request being run ("Bearer <token>"), set by main.py for each request.
+# A context variable, not the run config: ag-ui-langgraph copies the run config into the
+# LangGraph context and the traces, where the token was seen in a warning of the agent logs.
+# Each request runs in its own asyncio context, so two customers never share a value.
+SESSION_TOKEN: ContextVar[str | None] = ContextVar("session_token", default=None)
 
 
 async def add_session_token(request: MCPToolCallRequest, handler: Callable[[MCPToolCallRequest], Awaitable]):
     """MCP tool interceptor: add the user's session token to each tool call.
 
-    Reads the token stored by main.py in the run config
-    (request.runtime.config["configurable"][SESSION_TOKEN_KEY]) and sends it to the
-    backend in the Authorization header (request.override(headers=...)), then calls handler.
+    Reads the token set by main.py (SESSION_TOKEN) and sends it to the backend in the
+    Authorization header (request.override(headers=...)), then calls handler.
     The model never sees the token: it is not a tool argument.
     """
-    raise NotImplementedError
+    token = SESSION_TOKEN.get()
+    if token:
+        request = request.override(headers={**(request.headers or {}), "Authorization": token})
+    return await handler(request)
 
 
 async def load_backend_tools() -> list[BaseTool]:
@@ -38,4 +44,8 @@ async def load_backend_tools() -> list[BaseTool]:
     and must allow listing the tools without a token (calling a tool requires one).
     The client is created with tool_interceptors=[add_session_token].
     """
-    raise NotImplementedError
+    client = MultiServerMCPClient(
+        {"backend": {"transport": "streamable_http", "url": config.BACKEND_MCP_URL}},
+        tool_interceptors=[add_session_token],
+    )
+    return await client.get_tools()

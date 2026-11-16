@@ -1,37 +1,41 @@
-// Spending per category (data: get_spending_by_category or compare_spending, schema CategorySpending).
+// Spending per category (data: get_spending_by_category, schema CategorySpending).
 
 import { DynamicStringSchema } from '@copilotkit/a2ui-renderer'
-import { type CatalogEntry, formatEuros, props, z } from './schema'
+import { type CatalogEntry, amountValue, bindable, formatEuros, props, z } from './schema'
 import ui from './catalog.module.css'
 import styles from './SpendingChart.module.css'
 
-type Item = { category: string; total: number }
+// Same fields as CategorySpending (backend/app/schemas/spending.py)
+type Item = { category: string; total: number | string }
 type Props = { title: string; items: Item[] }
 
 export const SpendingChart: CatalogEntry = {
   definition: {
-    description: 'Horizontal bar chart of the spending per category over a period.',
+    description:
+      'Horizontal bar chart of the spending per category over a period. ' +
+      'Bind items to the whole get_spending_by_category result, for example {"path": "/tool_result_1"}.',
     props: props({
       title: DynamicStringSchema.describe('Title with the period, for example « Dépenses d’octobre 2026 »'),
-      items: z
-        .array(z.object({ category: z.string(), total: z.number().describe('Positive amount in euros') }))
-        .describe('Total spent per category, as returned by get_spending_by_category'),
+      items: bindable(z.array(z.object({ category: z.string(), total: amountValue }))).describe(
+        'Total per category: bind to the get_spending_by_category result',
+      ),
     }),
   },
   render: ({ props }: { props: Props }) => {
+    const totals = props.items.map((item) => Math.abs(Number(item.total)))
     // Bars are proportional to the largest category
-    const largest = Math.max(...props.items.map((item) => Math.abs(item.total)), 1)
+    const largest = Math.max(...totals, 1)
     return (
       <div className={ui.card}>
         <div className={ui.title}>{props.title}</div>
         <ul className={styles.list}>
-          {props.items.map((item) => (
+          {props.items.map((item, index) => (
             <li key={item.category} className={styles.row}>
               <span className={styles.category}>{item.category}</span>
               <span className={styles.track} aria-hidden="true">
-                <span className={styles.bar} style={{ width: `${(Math.abs(item.total) / largest) * 100}%` }} />
+                <span className={styles.bar} style={{ width: `${(totals[index] / largest) * 100}%` }} />
               </span>
-              <span className={styles.total}>{formatEuros(Math.abs(item.total))}</span>
+              <span className={styles.total}>{formatEuros(totals[index])}</span>
             </li>
           ))}
         </ul>

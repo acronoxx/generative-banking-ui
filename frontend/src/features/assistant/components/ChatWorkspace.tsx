@@ -1,5 +1,10 @@
-import { useMemo, useState } from 'react'
-import { CopilotChat, CopilotChatConfigurationProvider, CopilotChatInput } from '@copilotkit/react-core/v2'
+import { type ComponentProps, useMemo, useState } from 'react'
+import {
+  CopilotChat,
+  CopilotChatAssistantMessage,
+  CopilotChatConfigurationProvider,
+  CopilotChatInput,
+} from '@copilotkit/react-core/v2'
 import { chatLabels } from '../chatLabels'
 import { useConversations } from '../hooks/useConversations'
 import { PromptPrefillContext } from '../promptPrefill'
@@ -16,6 +21,24 @@ type ChatWorkspaceProps = { onGuide: () => void }
 // but its TypeScript type also expects the static parts of its own input
 // (CopilotChatInput.SendButton...), which our component does not need: hence the cast.
 const ComposerSlot = MessageComposer as unknown as typeof CopilotChatInput
+
+// Assistant message of CopilotKit, without its toolbar (copy, inspector) when the message has
+// no text: the messages that only call a tool (list_accounts, show_interface...) showed an
+// empty row of buttons each. Same cast as ComposerSlot, for the static parts of the type.
+function AssistantMessage(props: ComponentProps<typeof CopilotChatAssistantMessage>) {
+  const content = props.message.content
+  const hasText = typeof content === 'string' && content.trim().length > 0
+  return <CopilotChatAssistantMessage {...props} className={styles.assistantMessage} toolbarVisible={hasText} />
+}
+const AssistantMessageSlot = AssistantMessage as unknown as typeof CopilotChatAssistantMessage
+
+// Style of the messages: CopilotKit keeps its own message components, a string given to
+// a slot is added to their class names (ChatWorkspace.module.css).
+const messageView = {
+  className: styles.messages,
+  userMessage: { messageRenderer: styles.userBubble },
+  assistantMessage: AssistantMessageSlot,
+}
 
 export function ChatWorkspace({ onGuide }: ChatWorkspaceProps) {
   const conversations = useConversations()
@@ -48,6 +71,7 @@ export function ChatWorkspace({ onGuide }: ChatWorkspaceProps) {
               className={styles.chat}
               input={ComposerSlot}
               welcomeScreen={ChatWelcome}
+              messageView={messageView}
             />
           </PromptPrefillContext.Provider>
         </CopilotChatConfigurationProvider>

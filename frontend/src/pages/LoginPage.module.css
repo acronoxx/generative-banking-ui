@@ -1,0 +1,131 @@
+.page {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 32px 16px;
+}
+
+.panel {
+  width: min(100%, 560px);
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-white);
+  box-shadow: var(--shadow-panel);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.divider {
+  width: 1px;
+  height: 24px;
+  background: var(--color-border);
+}
+
+.product {
+  color: var(--color-purple);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.panel h1 {
+  margin: 0 0 8px;
+  font-size: 24px;
+}
+
+.intro {
+  margin: 0 0 20px;
+  color: var(--color-muted);
+}
+
+.list {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-white);
+  text-align: left;
+}
+
+.profile:hover:not(:disabled) {
+  border-color: var(--color-action-border);
+  background: var(--color-purple-light);
+}
+
+.profile:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.avatar {
+  display: grid;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.identity span {
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.pending {
+  color: var(--color-purple);
+  font-size: 13px;
+}
+
+.state {
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.retry {
+  margin-top: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--color-action-border);
+  border-radius: var(--radius-control);
+  background: var(--color-white);
+  color: var(--color-purple);
+}
+
+.error {
+  margin: 12px 0 0;
+  color: var(--color-danger);
+}
+
+.error:empty {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .panel {
+    padding: 24px 18px;
+  }
+}

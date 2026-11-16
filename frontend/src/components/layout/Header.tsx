@@ -1,15 +1,17 @@
+import type { ReactNode } from 'react'
 import { Link, NavLink } from 'react-router'
 import { BrandLogo } from '../brand/BrandLogo'
 import { Icon } from '../ui/Icon'
 import styles from './Header.module.css'
 
-type HeaderProps = { onHelp: () => void }
+// actions: extra buttons placed before « Aide » (given by App, e.g. the interface profile menu)
+type HeaderProps = { onHelp: () => void; actions?: ReactNode }
 
 // NavLink knows by itself whether its page is the current one:
 // it receives isActive for the class and adds aria-current="page".
 const navigationClass = ({ isActive }: { isActive: boolean }) => (isActive ? styles.active : undefined)
 
-export function Header({ onHelp }: HeaderProps) {
+export function Header({ onHelp, actions }: HeaderProps) {
   return (
     <header className={styles.header}>
       <div className={`page-container ${styles.inner}`}>
@@ -23,6 +25,7 @@ export function Header({ onHelp }: HeaderProps) {
           <NavLink to="/profil" data-label="Profil" className={navigationClass}>Profil</NavLink>
         </nav>
         <div className={styles.actions}>
+          {actions}
           <button type="button" className={styles.help} onClick={onHelp} aria-label="Aide et FAQ"><Icon name="help" size={20} />Aide</button>
         </div>
       </div>

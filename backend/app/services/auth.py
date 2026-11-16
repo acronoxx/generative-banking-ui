@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import secrets
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from datetime import datetime, timedelta, timezone
@@ -7,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from models import User, AuditLog
+from models import AuditLog, Customer, User
 from models import UserSession
 
 def verify_pin(pin: str, stored_hash: str) -> bool:
@@ -139,3 +140,37 @@ def create_session(db: Session, user: User) -> str:
     db.commit()
 
     return token
+
+# --- Login by choosing a sample customer (demo mode) ---
+# The customers of the test database have no known PIN: the login page lists some of them
+# and the user picks one. Demo only: anyone reaching the backend can open these sessions.
+
+DEMO_PROFILES_LIMIT = 12
+
+
+def list_demo_customers(db: Session) -> list[tuple[User, Customer]]:
+    """Return active customer users with their customer profile, the first ones by id."""
+    return list(
+        db.execute(
+            select(User, Customer)
+            .join(Customer, User.customer_id == Customer.id)
+            .where(User.role == "customer", User.status == "active")
+            .order_by(User.id)
+            .limit(DEMO_PROFILES_LIMIT)
+        ).tuples()
+    )
+
+
+def login_demo_customer(db: Session, user_id: int) -> User | None:
+    """Return the chosen user if it is an active customer, and log the login; None otherwise."""
+    user = db.get(User, user_id)
+    if user is None or user.role != "customer" or user.status != "active":
+        return None
+    db.add(AuditLog(
+        user_id=user.id,
+        event_type="login_success",
+        description="Demo login (sample customer chosen on the login page)",
+        created_at=datetime.now(timezone.utc)
+    ))
+    db.commit()
+    return user

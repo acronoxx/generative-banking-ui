@@ -110,6 +110,7 @@
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  gap: clamp(6px, 1vw, 12px);
 }
 
 .help {
