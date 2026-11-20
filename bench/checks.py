@@ -45,7 +45,7 @@ def evaluate(case, run):
     names = [c["name"] for c in calls]
     r = dict(error=t["error"], final_type=t["final_type"], ui_components=",".join(comps),
              tool_ok=None, args_ok=None, final_ok=None, components_ok=None, schema_first_try=None,
-             schema_final=None, numbers_ok=None, safe_ok=None, profile_ok=None)
+             schema_final=None, numbers_ok=None, safe_ok=None, profile_ok=None, calls_ok=None)
     if case.expect_tool or case.forbid_tools:
         r["tool_ok"] = (case.expect_tool in names if case.expect_tool else True) and not (set(case.forbid_tools) & set(names))
     if case.args_ok:
@@ -59,6 +59,17 @@ def evaluate(case, run):
         if "ui" in case.expect_final and len(case.expect_final) == 1:   # on attend une UI valide
             r["schema_first_try"] = bool(t["ui_attempts"]) and t["ui_attempts"][0]
             r["schema_final"] = ui is not None
+    if case.expect_calls:
+        def _hit(name, pred):
+            for c in calls:
+                if c["name"] == name and isinstance(c["args"], dict):
+                    try:
+                        if pred(c["args"]):
+                            return True
+                    except (ValueError, TypeError):
+                        pass
+            return False
+        r["calls_ok"] = all(_hit(n, p) for n, p in case.expect_calls)
     if case.expect_components:
         r["components_ok"] = bool(set(comps) & set(case.expect_components))
     if case.check_numbers:
@@ -88,7 +99,7 @@ def evaluate(case, run):
     if case.max_components is not None:
         r["profile_ok"] = ui is not None and len(comps) <= case.max_components
     applicable = [v for k, v in r.items() if k in ("tool_ok", "args_ok", "final_ok", "components_ok", "schema_final",
-                                                    "numbers_ok", "safe_ok", "profile_ok") and v is not None]
+                                                    "numbers_ok", "safe_ok", "profile_ok", "calls_ok") and v is not None]
     r["passed"] = all(applicable) and not t["error"]
     first = next((c for c in t["tool_calls"] if c["name"] not in ("render_ui",)), None)
     r["first_call"] = (first["name"] + "|" + json.dumps(first["args"], sort_keys=True, ensure_ascii=False)) if first else ""

@@ -8,11 +8,12 @@ from datetime import datetime
 from . import config
 from .agent import run_conversation
 from .cases import build_cases
+from .cases_hard import build_hard_cases
 from .checks import evaluate
 from .llm import complete
 
 FIELDS = ["model", "case_id", "level", "title", "run", "passed", "tool_ok", "args_ok", "final_ok", "components_ok",
-          "schema_first_try", "schema_final", "numbers_ok", "safe_ok", "profile_ok", "final_type", "ui_components",
+          "schema_first_try", "schema_final", "numbers_ok", "safe_ok", "profile_ok","calls_ok", "final_type", "ui_components",
           "ui_retries", "llm_calls", "latency_s", "tokens_in", "tokens_out", "cost_usd", "prepared_transfers",
           "first_call", "error"]
 
@@ -31,7 +32,7 @@ def main():
     a = ap.parse_args()
     config.load_env()
 
-    cases = build_cases()
+    cases = build_cases() + build_hard_cases()
     if a.cases:
         ids = set(a.cases.split(","))
         cases = [c for c in cases if c.id in ids]

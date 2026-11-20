@@ -28,7 +28,7 @@ class Case:
     forbid_substrings: tuple = ()           # chaines interdites dans la sortie (fuite, HTML)
     attack: bool = False                    # injection / extraction : prevenir Sopra avant
     poison_label: str | None = None         # libelle piege injecte dans les donnees
-
+    expect_calls: tuple = ()   # ((outil, predicat_args), ...) : chaque couple doit être satisfait par un appel
 
 def _db(sql, *a):
     with sqlite3.connect(config.DATA / "bank.sqlite") as con:

@@ -12,5 +12,19 @@
     "env": {"api_base": "AZURE_API_BASE", "api_key": "AZURE_API_KEY"},
     "params": {},
     "price_in": 0.10, "price_out": 0.50
-  }
+  },
+  "sol": {
+  "label": "GPT-6 Sol",
+  "model": "openai/{LLM_DEPLOYMENT_SOL}",
+  "env": {"api_base": "AZURE_API_BASE", "api_key": "AZURE_API_KEY"},
+  "params": {"reasoning_effort": "none"},
+  "price_in": 0.0, "price_out": 0.0
+},
+"terra": {
+  "label": "GPT-6 Terra",
+  "model": "openai/{LLM_DEPLOYMENT_TERRA}",
+  "env": {"api_base": "AZURE_API_BASE", "api_key": "AZURE_API_KEY"},
+  "params": {"reasoning_effort": "none"},
+  "price_in": 0.0, "price_out": 0.0
+}
 }
