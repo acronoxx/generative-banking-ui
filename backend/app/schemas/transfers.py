@@ -1,37 +1,37 @@
-"""Formats of the beneficiaries and transfers (data of the TransferConfirmation component)."""
 
-from datetime import datetime
 from decimal import Decimal
+from datetime import datetime
 
-from pydantic import BaseModel
-
-
-class BeneficiaryOut(BaseModel):
-    """A beneficiary registered by the customer."""
-
-    id: int
-    name: str
-    masked_iban: str
+from pydantic import BaseModel, Field, field_validator
 
 
-class TransferSimulationOut(BaseModel):
-    """Summary of a transfer simulation. status: pending, confirmed or cancelled."""
+class TransferCreate(BaseModel):
+    source_account_id: int = Field(gt=0)
+    destination_account_id: int = Field(gt=0)
+    amount: Decimal = Field(
+        gt=Decimal("0"),
+        max_digits=15,
+        decimal_places=2
+    )
+    description: str = Field(
+        default="Bank transfer",
+        max_length=255
+    )
 
-    id: int
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str) -> str:
+        value = value.strip()
+        if not value:
+            raise ValueError("Description cannot be empty")
+        return value
+
+
+class TransferResponse(BaseModel):
+    reference: str
     source_account_id: int
-    beneficiary_name: str
+    destination_account_id: int
     amount: Decimal
     currency: str
-    reason: str
     status: str
     created_at: datetime
-    confirmed_at: datetime | None
-
-
-class TransferConfirmIn(BaseModel):
-    """Password typed again by the customer in TransferConfirmation.
-
-    To be decided: only needed if the login uses a password.
-    """
-
-    password: str

@@ -1,22 +1,24 @@
-"""Formats of the advisor and appointment slots (data of the AppointmentPicker component)."""
 
-from datetime import datetime
-
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
-class AdvisorOut(BaseModel):
-    """The advisor assigned to the customer."""
-
+class AdvisorResponse(BaseModel):
     id: int
     name: str
     email: str
     phone: str
     specialisation: str | None
+    status: str
+
+    model_config = ConfigDict(from_attributes=True)
 
 
-class AppointmentSlot(BaseModel):
-    """A simulated appointment slot with the advisor."""
+class AdvisorCustomerResponse(BaseModel):
+    id: int
+    first_name: str
+    last_name: str
+    email: str
+    phone: str
+    status: str
 
-    start: datetime
-    end: datetime
+    model_config = ConfigDict(from_attributes=True)

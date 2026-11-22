@@ -10,6 +10,9 @@ from .categories import Category
 from .transactions import BankTransaction
 from .user_sessions import UserSession
 from .audit_log import AuditLog
+from .transfer_requests import TransferRequest
+from .transaction_disputes import TransactionDispute
+
 __all__ = [
     "Customer",
     "Advisor",
@@ -19,6 +22,8 @@ __all__ = [
     "Subscription",
     "Card",
     "Category",
-    "BankTransaction","UserSession","AuditLog"
+    "BankTransaction",
+    "UserSession",
+    "AuditLog",
+    "TransferRequest","TransactionDispute"
 ]
-

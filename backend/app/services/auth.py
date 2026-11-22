@@ -1,141 +1,113 @@
+from sqlalchemy import select, or_
+from sqlalchemy.orm import Session
 import hashlib
 import hmac
-from sqlalchemy import select
-from sqlalchemy.orm import Session
-from datetime import datetime, timedelta, timezone
+from fastapi import HTTPException,status
+from datetime import datetime, timezone, timedelta
+from backend.models.users import User
+from backend.models.customers import Customer
+from backend.models.advisors import Advisor
+from pydantic import EmailStr
+import secrets
+from backend.models.user_sessions import UserSession
+def get_user_by_email(db: Session, email: str) -> User | None:
+    stmt = (
+        select(User)
+        .outerjoin(Customer, User.customer_id == Customer.id)
+        .outerjoin(Advisor, User.advisor_id == Advisor.id)
+        .where(
+            or_(
+                Customer.email == email,
+                Advisor.email == email
+            )
+        )
+    )
 
-from sqlalchemy import select
-from sqlalchemy.orm import Session
+    users = db.scalars(stmt).all()
 
-from models import User, AuditLog
-from models import UserSession
+    if len(users) != 1:
+        return None
 
-def verify_pin(pin: str, stored_hash: str) -> bool:
-    try:
-        algorithm, iterations, salt, expected_hash = stored_hash.split("$")
+    return users[0]
 
-        if algorithm != "pbkdf2_sha256":
-            return False
-
-        computed_hash = hashlib.pbkdf2_hmac(
+def verify_user_pin(user:User,pin:str)->bool:
+    user_hash=user.app_pin_hash
+    list_of_parameters=user_hash.split("$")
+    digest = hashlib.pbkdf2_hmac(
             "sha256",
             pin.encode(),
-            salt.encode(),
-            int(iterations),
-        )
+            list_of_parameters[2].encode(),
+            int(list_of_parameters[1]),
+        ).hex()
+    return(hmac.compare_digest(list_of_parameters[3],digest))
 
-        return hmac.compare_digest(
-            computed_hash,
-            bytes.fromhex(expected_hash),
-        )
-
-    except (ValueError, TypeError, AttributeError, OverflowError):
-        return False
-
-def authenticate_user(
-    db: Session,
-    username: str,
-    password: str
-) -> User | None:
-
-    now = datetime.now(timezone.utc)
-
-    # Verrouiller la ligne pour éviter les tentatives concurrentes
-    user = db.scalar(
-        select(User)
-        .where(User.username == username)
-        .with_for_update()
-    )
-
+def authenticate_user(db: Session, email: str, pin: str):
+    user = get_user_by_email(db, email)
     if user is None:
-        db.add(AuditLog(
-            user_id=None,
-            event_type="login_failed",
-            description="Unknown username",
-            created_at=now
-        ))
-        db.commit()
-        return None
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid credentials"
+        )
 
-    # Vérifier le verrouillage temporaire
-    locked_until = user.app_pin_locked_until
+    else:
+        # UTC naïf, compatible avec notre colonne DateTime sans timezone
+        now = datetime.now(timezone.utc).replace(tzinfo=None)
 
-    if locked_until is not None:
-        # Le modèle utilise DateTime sans timezone
-        if locked_until > now.replace(tzinfo=None):
-            return None
+        # Vérification du statut
+        if user.status != "active":
+            raise HTTPException(
+                status_code=403,
+                detail="Account unavailable"
+            )
 
-    # Vérifier le PIN
-    if not verify_pin(password, user.app_pin_hash):
+        # Réinitialisation après expiration du verrouillage
+        if user.app_pin_locked_until is not None and user.app_pin_locked_until <= now:
+            user.app_pin_locked_until = None
+            user.app_pin_failed_attempts = 0
 
-        user.app_pin_failed_attempts = (
-            user.app_pin_failed_attempts or 0
-        ) + 1
+        # Vérification du verrouillage actuel
+        if user.app_pin_locked_until is not None and user.app_pin_locked_until > now:
+            raise HTTPException(
+                status_code=429,
+                detail="Too many login attempts"
+            )
 
-        db.add(AuditLog(
-            user_id=user.id,
-            event_type="login_failed",
-            description="Invalid PIN",
-            created_at=now
-        ))
+        # Vérification du PIN
+        print("PIN VALID:", verify_user_pin(user, pin))
+        if not verify_user_pin(user, pin):
+            user.app_pin_failed_attempts += 1
 
-        if user.app_pin_failed_attempts >= 5:
-            user.app_pin_locked_until = (
-                now + timedelta(minutes=15)
-            ).replace(tzinfo=None)
+            # Verrouillage dès la cinquième tentative incorrecte
+            if user.app_pin_failed_attempts >= 5:
+                user.app_pin_locked_until = now + timedelta(minutes=15)
 
-            db.add(AuditLog(
-                user_id=user.id,
-                event_type="account_locked",
-                description="Too many failed PIN attempts",
-                created_at=now
-            ))
+            db.commit()
 
-        db.commit()
-        return None
+            raise HTTPException(
+                status_code=401,
+                detail="Invalid credentials"
+            )
 
-    # Vérifier le statut : adapter aux valeurs du dataset
-    if user.status != "active":
-        return None
+        else:
+            # Connexion réussie
+            user.app_pin_failed_attempts = 0
+            user.app_pin_locked_until = None
 
-    # Réinitialiser les tentatives après succès
-    user.app_pin_failed_attempts = 0
-    user.app_pin_locked_until = None
+            db.commit()
 
-    db.add(AuditLog(
-        user_id=user.id,
-        event_type="login_success",
-        description="Successful authentication",
-        created_at=now
-    ))
+            return user
 
-    db.commit()
-    return user
-
-def create_session(db: Session, user: User) -> str:
-    """Create a session and return its secret token."""
-
-    # 1. Generate a cryptographically secure random token
-    token = secrets.token_urlsafe(32)
-
-    # 2. Store only its SHA-256 hash
-    token_hash = hashlib.sha256(
-        token.encode("utf-8")
-    ).hexdigest()
-
-    # 3. Define session lifetime
+def create_user_session(db: Session, user: User) -> str:
+    token=secrets.token_urlsafe(32)
+    token_hash= hashlib.sha256(token.encode()).hexdigest()
     now = datetime.now(timezone.utc)
-
-    session = UserSession(
-        user_id=user.id,
-        token_hash=token_hash,
-        created_at=now,
-        expires_at=now + timedelta(hours=2),
-        revoked_at=None,
-    )
-
-    # 4. Save session in PostgreSQL
+    after=now + timedelta(minutes=60)
+    session=UserSession(user_id=user.id,token_hash=token_hash,created_at=now,expires_at=after,revoked_at=None)
     db.add(session)
-    db.commit()
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
 
-    return token
+    return(token)

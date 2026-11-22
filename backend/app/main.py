@@ -1,42 +1,48 @@
-"""FastAPI application of the backend: single entry point to the banking data.
-
-Run from the backend folder: uvicorn app.main:app --port 8000
-
-Two parts are mounted, both calling the same services (app/services/):
-- /api: HTTP routes used by the page (login, transfer confirmation) and by the tests;
-- /mcp: MCP server exposing the agent tools (app/mcp/server.py), streamable HTTP transport.
-"""
-
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
-from app.api.auth import router as auth_router
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Start and stop the MCP session manager with the application.
-
-    A FastMCP app mounted in FastAPI does not run its own lifespan: the backend must run
-    mcp.session_manager.run() around the application (async with ...: yield).
-    """
-    raise NotImplementedError
-
-def create_app() -> FastAPI:
-    """Create the backend application."""
-
-    app = FastAPI(
-        title="Generative Banking API",
-        description="Backend API for our AI-native banking application",
-        version="0.1.0"
-    )
-    app.include_router(auth_router, prefix="/api")
-    @app.get("/health")
-    def health():
-        return {"status": "ok"}
-
-    return app
+from backend.app.api.auth import router as auth_router
+from backend.app.api.accounts import router as accounts_router
+from backend.app.api.transactions import router as transactions_router
+from backend.app.api.cards import router as cards_router
+from backend.app.api.analytics import router as analytics_router
+from backend.app.api.banking_products import router as banking_products_router
+from backend.app.api.subscriptions import router as subscriptions_router
+from backend.app.api.advisors import router as advisors_router
+from backend.app.api.audit_logs import router as audit_logs_router
+from backend.app.api.customer_updates import router as customer_updates_router
+from backend.app.api.transfers import router as transfers_router
+from backend.app.api.card_updates import router as card_updates_router
+from backend.app.api.subscription_updates import (
+    router as subscription_updates_router
+)
+from backend.app.api.transaction_disputes import (
+    router as transaction_disputes_router
+)
 
 
-app = create_app()
+app = FastAPI(
+    title="Generative Banking API",
+    description="Backend bancaire du projet Sopra Steria",
+    version="1.0.0",
+)
+app.include_router(auth_router)
+app.include_router(accounts_router)
+app.include_router(transactions_router)
+app.include_router(cards_router)
+app.include_router(analytics_router)
+app.include_router(banking_products_router)
+app.include_router(subscriptions_router)
+app.include_router(advisors_router)
+app.include_router(audit_logs_router)
+app.include_router(customer_updates_router)
+app.include_router(transfers_router)
+app.include_router(card_updates_router)
+app.include_router(subscription_updates_router)
+app.include_router(transaction_disputes_router)
 
+@app.get("/health", tags=["Health"])
+def health_check():
+    return {
+        "status": "ok",
+        "service": "generative-banking-api"
+    }
 

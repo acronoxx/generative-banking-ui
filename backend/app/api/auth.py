@@ -1,38 +1,24 @@
-"""Login and logout, called directly by the page.
-
-To be decided: the login mode (username and password, or sample profiles).
-These routes are written for a username, a password and a session token.
-"""
-
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter,Depends
+from backend.app.schemas.auth import LoginResponse,LoginRequest
+from backend.app.dependencies import *
 from sqlalchemy.orm import Session
+from backend.app.services.auth import *
+router=APIRouter(prefix="/auth",tags=["authentification"])
 
-from app.dependencies import get_db
-from app.schemas.auth import LoginIn, LoginOut
-from app.services.auth import authenticate_user, create_session
+@router.get("/ping")
+def ping():
+    return({"message":"le module fonctionne"})
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+@router.post("/login",response_model=LoginResponse)
+def login(request:LoginRequest,db:Session=Depends(get_db)):
+    user=authenticate_user(db,email=request.email,pin=request.pin)
+    token=create_user_session(db,user)
+    return({"access_token":token,"token_type":"bearer","expires_in":3600})
 
-
-@router.post("/login", response_model=LoginOut)
-def login(
-    credentials: LoginIn,
-    db: Session = Depends(get_db)
-) -> LoginOut:
-
-    user = authenticate_user(
-        db,
-        credentials.username,
-        credentials.password
-    )
-
-    if user is None:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid credentials or account unavailable"
-        )
-
-    token = create_session(db, user)
-
-    return LoginOut(token=token)
+@router.get("/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    return {
+        "id": current_user.id,
+        "username": current_user.username,
+        "role": current_user.role
+    }

@@ -1,19 +1,10 @@
-"""Formats of the login route.
+from pydantic import Field , BaseModel , field_validator
 
-To be decided: the login mode (username and password, or sample profiles).
-"""
+class LoginRequest(BaseModel):
+    email: str = Field(min_length=3, max_length=255)
+    pin:str
 
-from pydantic import BaseModel
-
-
-class LoginIn(BaseModel):
-    """Credentials typed by the user on the login page."""
-
-    username: str
-    password: str
-
-
-class LoginOut(BaseModel):
-    """Session token returned after a successful login, sent back in the Authorization header."""
-
-    token: str
+class LoginResponse(BaseModel):
+    access_token:str
+    token_type:str="bearer"
+    expires_in:int=3600

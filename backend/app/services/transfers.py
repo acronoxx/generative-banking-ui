@@ -1,44 +1,223 @@
-"""Beneficiaries and transfers of the connected customer.
 
-A transfer goes through two steps: the agent prepares it (pending simulation),
-then the customer confirms it on the page with their password. Only the second
-step, which never goes through the agent, moves money.
-"""
-
+from datetime import datetime, timezone
 from decimal import Decimal
+from uuid import uuid4
 
+from fastapi import HTTPException
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
-from app.schemas.transfers import BeneficiaryOut, TransferSimulationOut
-from models import User
+from backend.models.accounts import Account
+from backend.models.transactions import BankTransaction
+from backend.models.transfer_requests import TransferRequest
+from backend.models.users import User
+
+from backend.app.schemas.transfers import (
+    TransferCreate,
+    TransferResponse
+)
+from backend.app.services.audit_logs import create_audit_log
 
 
-def list_beneficiaries(db: Session, user: User) -> list[BeneficiaryOut]:
-    """Return the beneficiaries registered by the customer."""
-    raise NotImplementedError
+def execute_transfer(
+    db: Session,
+    user: User,
+    payload: TransferCreate,
+    idempotency_key: str
+) -> TransferResponse:
 
+    if user.role != "customer" or user.customer_id is None:
+        raise HTTPException(
+            status_code=403,
+            detail="Customer access required"
+        )
 
-def prepare_transfer(
-    db: Session, user: User, source_account_id: int, beneficiary_id: int, amount: Decimal, reason: str
-) -> TransferSimulationOut:
-    """Create a pending transfer simulation and return its summary.
+    if payload.source_account_id == payload.destination_account_id:
+        raise HTTPException(
+            status_code=422,
+            detail="Source and destination must be different"
+        )
 
-    Checks that the source account and the beneficiary belong to the customer and
-    that the amount is positive. Nothing is debited.
-    """
-    raise NotImplementedError
+    now = datetime.now(timezone.utc)
+    reference = f"TRF-{uuid4().hex}"
 
+    try:
+        # Reserve the idempotency key atomically.
+        stmt = (
+            insert(TransferRequest)
+            .values(
+                user_id=user.id,
+                idempotency_key=idempotency_key,
+                source_account_id=payload.source_account_id,
+                destination_account_id=payload.destination_account_id,
+                amount=payload.amount,
+                reference=reference,
+                created_at=now
+            )
+            .on_conflict_do_nothing(
+                constraint="uq_transfer_user_key"
+            )
+        )
 
-def confirm_transfer(db: Session, user: User, simulation_id: int) -> TransferSimulationOut:
-    """Execute a pending simulation of the customer and mark it as confirmed.
+        result = db.execute(stmt)
 
-    The password, if the login uses one (to be decided), has already been checked
-    by the route (app/api/transfers.py).
-    Raises an error if the simulation does not belong to the customer or is no longer pending.
-    """
-    raise NotImplementedError
+        if result.rowcount == 0:
+            existing = db.scalar(
+                select(TransferRequest).where(
+                    TransferRequest.user_id == user.id,
+                    TransferRequest.idempotency_key == idempotency_key
+                )
+            )
 
+            if existing is None:
+                raise RuntimeError(
+                    "Idempotency record not found"
+                )
 
-def cancel_transfer(db: Session, user: User, simulation_id: int) -> TransferSimulationOut:
-    """Mark a pending simulation of the customer as cancelled."""
-    raise NotImplementedError
+            if (
+                existing.source_account_id != payload.source_account_id
+                or existing.destination_account_id
+                    != payload.destination_account_id
+                or existing.amount != payload.amount
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail="Idempotency key already used "
+                           "with different transfer parameters"
+                )
+
+            source = db.get(
+                Account,
+                existing.source_account_id
+            )
+
+            response = TransferResponse(
+                reference=existing.reference,
+                source_account_id=existing.source_account_id,
+                destination_account_id=existing.destination_account_id,
+                amount=existing.amount,
+                currency=source.currency,
+                status="completed",
+                created_at=existing.created_at
+            )
+
+            db.rollback()
+            return response
+
+        # Lock both accounts in a consistent order.
+        accounts = db.scalars(
+            select(Account)
+            .where(
+                Account.id.in_([
+                    payload.source_account_id,
+                    payload.destination_account_id
+                ])
+            )
+            .order_by(Account.id)
+            .with_for_update()
+        ).all()
+
+        account_by_id = {
+            account.id: account for account in accounts
+        }
+
+        source = account_by_id.get(
+            payload.source_account_id
+        )
+        destination = account_by_id.get(
+            payload.destination_account_id
+        )
+
+        if source is None or source.customer_id != user.customer_id:
+            raise HTTPException(
+                status_code=404,
+                detail="Source account not found"
+            )
+
+        if destination is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Destination account not found"
+            )
+
+        if source.status != "active" or destination.status != "active":
+            raise HTTPException(
+                status_code=409,
+                detail="Both accounts must be active"
+            )
+
+        if source.currency != destination.currency:
+            raise HTTPException(
+                status_code=409,
+                detail="Currency mismatch"
+            )
+
+        if source.balance < payload.amount:
+            raise HTTPException(
+                status_code=409,
+                detail="Insufficient funds"
+            )
+
+        # Atomic balance updates.
+        source.balance -= payload.amount
+        destination.balance += payload.amount
+
+        debit = BankTransaction(
+            account_id=source.id,
+            type="transfer_out",
+            amount=payload.amount,
+            currency=source.currency,
+            description=payload.description,
+            merchant=None,
+            reference=reference,
+            transaction_date=now,
+            booked_at=now,
+            status="completed",
+            category_id=None,
+            card_id=None
+        )
+
+        credit = BankTransaction(
+            account_id=destination.id,
+            type="transfer_in",
+            amount=payload.amount,
+            currency=destination.currency,
+            description=payload.description,
+            merchant=None,
+            reference=reference,
+            transaction_date=now,
+            booked_at=now,
+            status="completed",
+            category_id=None,
+            card_id=None
+        )
+
+        db.add_all([debit, credit])
+
+        create_audit_log(
+            db=db,
+            event_type="transfer_completed",
+            user_id=user.id,
+            description=(
+                f"Transfer {reference}: "
+                f"source={source.id}, "
+                f"destination={destination.id}"
+            )
+        )
+
+        db.commit()
+
+        return TransferResponse(
+            reference=reference,
+            source_account_id=source.id,
+            destination_account_id=destination.id,
+            amount=payload.amount,
+            currency=source.currency,
+            status="completed",
+            created_at=now
+        )
+
+    except Exception:
+        db.rollback()
+        raise
