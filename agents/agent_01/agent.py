@@ -4,12 +4,14 @@ The loop itself (model -> tools -> model) is provided by LangChain's create_agen
 this module only configures it.
 """
 
+from datetime import date
 from pathlib import Path
 
 from langchain.agents import create_agent
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph.state import CompiledStateGraph
+from langgraph.checkpoint.memory import InMemorySaver
 
 import config
 
@@ -20,31 +22,41 @@ def build_model() -> ChatOpenAI:
     """Create the chat model, reached through the IMT gateway (OpenAI-compatible).
 
     The gateway expects the key both as API key and as "subscription-key" query parameter.
+    Reasoning effort "none", as the entry luna_none of the LLM benchmark (branch llm-benchmark):
+    with a reasoning effort, the model may refuse function calling.
     """
     return ChatOpenAI(
         model=config.OPENAI_MODEL,
         base_url=config.OPENAI_BASE_URL,
         api_key=config.OPENAI_API_KEY,
         default_query={"subscription-key": config.OPENAI_API_KEY},
+        reasoning_effort="none",
     )
 
 
 def load_prompt() -> str:
-    """Read the system prompt from prompt.md.
+    """Read the system prompt from prompt.md and fill in today's date ({date}).
 
     The page component catalog is added at each request by ui.catalog_prompt.
     """
-    raise NotImplementedError
+    text = PROMPT_FILE.read_text(encoding="utf-8")
+    return text.replace("{date}", date.today().isoformat())
 
 
 def build_agent(tools: list[BaseTool]) -> CompiledStateGraph:
     """Assemble the agent and return it, ready to be exposed by main.py.
 
     Args:
-        tools: banking tools discovered on the backend MCP server (tools.load_backend_tools).
+        tools: banking tools discovered on the backend MCP server (tools.load_backend_tools);
+            an empty list until the backend exposes them.
 
-    The agent receives these tools plus ui.show_interface, the middlewares
-    CopilotKitMiddleware then ui.catalog_prompt, and a checkpointer that keeps
-    the history of each conversation (InMemorySaver: lost when the agent restarts).
+    The checkpointer keeps the history of each conversation, identified by its thread_id
+    (InMemorySaver: lost when the agent restarts).
+    To add later: ui.show_interface, and the middlewares CopilotKitMiddleware then ui.catalog_prompt.
     """
-    raise NotImplementedError
+    return create_agent(
+        model=build_model(),
+        tools=tools,
+        system_prompt=load_prompt(),
+        checkpointer=InMemorySaver(),
+    )
