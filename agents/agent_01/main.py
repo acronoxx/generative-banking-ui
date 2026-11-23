@@ -32,11 +32,11 @@ def create_app() -> FastAPI:
     2. build the agent with them (agent.build_agent) and wrap it in a LangGraphAgent,
        which translates its steps into AG-UI events;
     3. declare our own AG-UI endpoint POST "/" (add_langgraph_fastapi_endpoint is not
-       used: it drops the request headers, so the session token would be lost later).
+       used: it drops the request headers, so the session token would be lost).
 
     At each request, the endpoint reads the session token (read_session_token) and sets it
-    At each request, the endpoint clones the LangGraphAgent, runs it and streams
-    its steps (text, tool calls) as AG-UI events (EventEncoder).
+    for the tools (tools.SESSION_TOKEN, never in the run config). Then it clones the
+    LangGraphAgent, runs it and streams its steps (text, tool calls) as AG-UI events (EventEncoder).
     """
     tools = asyncio.run(load_backend_tools())
     # emit_raw_events=False: the raw LangGraph events are not needed by the page
