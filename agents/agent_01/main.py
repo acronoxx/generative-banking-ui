@@ -1,7 +1,9 @@
 """AG-UI server of the banking assistant, called by the CopilotKit runtime.
 
-Run from this folder: python main.py
+Run from this folder: python main.py (the backend MCP server must already be running).
 """
+
+import asyncio
 
 import uvicorn
 from ag_ui.core.types import RunAgentInput
@@ -12,31 +14,45 @@ from fastapi.responses import StreamingResponse
 
 import config
 from agent import build_agent
+from tools import SESSION_TOKEN, load_backend_tools
+
+
+def read_session_token(request: Request) -> str | None:
+    """Return the Authorization header of the request ("Bearer <token>"), or None.
+
+    The page sends it to the CopilotKit runtime, which forwards it to the agent by default.
+    """
+    return request.headers.get("authorization")
 
 
 def create_app() -> FastAPI:
     """Create the AG-UI server.
 
-    1. build the agent (agent.build_agent, no tools yet) and wrap it in a LangGraphAgent,
+    1. load the banking tools from the backend (tools.load_backend_tools), once;
+    2. build the agent with them (agent.build_agent) and wrap it in a LangGraphAgent,
        which translates its steps into AG-UI events;
-    2. declare our own AG-UI endpoint POST "/" (add_langgraph_fastapi_endpoint is not
+    3. declare our own AG-UI endpoint POST "/" (add_langgraph_fastapi_endpoint is not
        used: it drops the request headers, so the session token would be lost later).
 
+    At each request, the endpoint reads the session token (read_session_token) and sets it
     At each request, the endpoint clones the LangGraphAgent, runs it and streams
     its steps (text, tool calls) as AG-UI events (EventEncoder).
-    To add later: the banking tools (tools.load_backend_tools) and the session token.
     """
+    tools = asyncio.run(load_backend_tools())
     # emit_raw_events=False: the raw LangGraph events are not needed by the page
-    agent = LangGraphAgent(name="agent_01", graph=build_agent([]), emit_raw_events=False)
+    agent = LangGraphAgent(name="agent_01", graph=build_agent(tools), emit_raw_events=False)
     app = FastAPI()
 
     @app.post("/")
     async def run_agent(input_data: RunAgentInput, request: Request):
         # Clone per request: LangGraphAgent keeps per-run state on the instance
         run = agent.clone()
+        token = read_session_token(request)
         encoder = EventEncoder(accept=request.headers.get("accept"))
 
         async def events():
+            # Set here, in the context that runs the agent (the response is streamed later)
+            SESSION_TOKEN.set(token)
             async for event in run.run(input_data):
                 yield encoder.encode(event)
 
