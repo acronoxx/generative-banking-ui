@@ -1,5 +1,5 @@
-import { CopilotChat, CopilotChatConfigurationProvider } from "@copilotkit/react-core/v2";
-import { useMemo, useRef, useState } from "react";
+import { CopilotChat, CopilotChatAssistantMessage, CopilotChatConfigurationProvider } from "@copilotkit/react-core/v2";
+import { type ComponentProps, useMemo, useRef, useState } from "react";
 import { useConversations } from "../hooks/useConversations";
 import { PromptPrefillContext } from "../promptPrefill";
 import type { Conversation } from "../types";
@@ -14,6 +14,24 @@ import styles from "./ChatWorkspace.module.css";
 const chatLabels = {
   chatInputPlaceholder: "Posez une question sur vos comptes",
   chatDisclaimerText: "SoprIA peut se tromper. Vérifiez les informations importantes.",
+};
+
+// Assistant message of CopilotKit, without its toolbar (copy...) when the message has no text:
+// the messages that only call a tool would otherwise show an empty row of buttons each.
+// Same cast as ChatInput, for the static parts of CopilotKit's type.
+function AssistantMessage(props: ComponentProps<typeof CopilotChatAssistantMessage>) {
+  const content = props.message.content;
+  const hasText = typeof content === "string" && content.trim().length > 0;
+  return <CopilotChatAssistantMessage {...props} className={styles.assistantMessage} toolbarVisible={hasText} />;
+}
+const AssistantMessageSlot = AssistantMessage as unknown as typeof CopilotChatAssistantMessage;
+
+// Style of the messages: CopilotKit keeps its own message components; a string given to
+// a slot is added to their class names (ChatWorkspace.module.css).
+const messageView = {
+  className: styles.messages,
+  userMessage: { messageRenderer: styles.userBubble },
+  assistantMessage: AssistantMessageSlot,
 };
 
 type ChatWorkspaceProps = { onGuide: () => void };
@@ -51,10 +69,15 @@ export function ChatWorkspace({ onGuide }: ChatWorkspaceProps) {
             in the sidebar (CopilotChat asks the runtime to replay its history). */}
         <CopilotChatConfigurationProvider threadId={conversations.activeId} hasExplicitThreadId={conversations.explicit} labels={chatLabels}>
           <PromptPrefillContext.Provider value={prefill}>
-            {/* Our components replace two parts ("slots") of CopilotChat: the welcome screen
-                (AgentWelcome + QuickActions of Zeineb) and the input (CopilotKit's own, which
-                also lets the quick actions fill it). */}
-            <CopilotChat className={styles.chat} welcomeScreen={ChatWelcome} input={ChatInput} />
+            {/* Our components replace parts ("slots") of CopilotChat: the welcome screen
+                (AgentWelcome + QuickActions of Zeineb), the input (CopilotKit's own, which
+                also lets the quick actions fill it) and the style of the messages. */}
+            <CopilotChat
+              className={styles.chat}
+              welcomeScreen={ChatWelcome}
+              input={ChatInput}
+              messageView={messageView}
+            />
           </PromptPrefillContext.Provider>
         </CopilotChatConfigurationProvider>
       </div>

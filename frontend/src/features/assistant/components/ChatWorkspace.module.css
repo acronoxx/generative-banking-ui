@@ -23,16 +23,42 @@
   padding: 24px 51px 22px 40px;
 }
 
-.content {
-  padding: 24px 51px 22px 40px;
+/* Messages (CopilotKit components, see messageView in ChatWorkspace.tsx).
+   Their default styles live in a CSS layer: these unlayered rules take precedence. */
+.messages {
+  font-size: 15px;
+  line-height: 1.55;
 }
 
-.disclaimer {
-  margin-top: 11px;
-  color: var(--color-muted);
-  font-size: 10.5px;
-  line-height: 1.5;
-  text-align: center;
+/* Customer message: purple bubble on the right */
+.userBubble {
+  max-width: min(80%, 560px);
+  padding: 10px 16px;
+  border-radius: 18px 18px 4px 18px;
+  background: var(--color-purple);
+  color: var(--color-white);
+  box-shadow: 0 1px 2px #2e174d1f;
+  /* Text colors of the "prose" typography used by CopilotKit */
+  --tw-prose-body: var(--color-white);
+  --tw-prose-bold: var(--color-white);
+  --tw-prose-links: var(--color-white);
+}
+
+/* Assistant message: plain text on the panel, in the colors of the page */
+.assistantMessage {
+  color: var(--color-text);
+}
+
+/* The prose element sets its own color variables: they are overridden on it, not on a parent */
+.assistantMessage :global(.cpk\:prose) {
+  font-size: inherit;
+  line-height: inherit;
+  --tw-prose-body: var(--color-text);
+  --tw-prose-headings: var(--color-text);
+  --tw-prose-bold: var(--color-text);
+  --tw-prose-links: var(--color-purple);
+  --tw-prose-bullets: var(--color-purple);
+  --tw-prose-counters: var(--color-muted);
 }
 
 @media (max-width: 1100px) {
@@ -40,7 +66,7 @@
     grid-template-columns: 225px minmax(0, 1fr);
   }
 
-  .content {
+  .chat {
     padding: 24px;
   }
 }
@@ -53,12 +79,7 @@
 }
 
 @media (max-width: 600px) {
-  .content {
+  .chat {
     padding: 22px 18px 20px;
-  }
-
-  .disclaimer {
-    font-size: 10px;
-    margin-top: 12px;
   }
 }
