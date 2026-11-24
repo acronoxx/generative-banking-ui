@@ -11,10 +11,17 @@ from ag_ui.encoder import EventEncoder
 from ag_ui_langgraph import LangGraphAgent
 from fastapi import FastAPI, Request
 from fastapi.responses import StreamingResponse
+from pydantic import BaseModel
 
 import config
-from agent import build_agent
+from agent import build_agent, generate_title
 from tools import SESSION_TOKEN, load_backend_tools
+
+
+class TitleRequest(BaseModel):
+    """Body of POST /title: the first message of a conversation."""
+
+    message: str
 
 
 def read_session_token(request: Request) -> str | None:
@@ -57,6 +64,12 @@ def create_app() -> FastAPI:
                 yield encoder.encode(event)
 
         return StreamingResponse(events(), media_type=encoder.get_content_type())
+
+    @app.post("/title")
+    async def conversation_title(body: TitleRequest) -> dict[str, str]:
+        # Short title of a conversation for the sidebar, from its first message
+        # (relayed by the CopilotKit runtime: the page only talks to the runtime)
+        return {"title": await generate_title(body.message)}
 
     return app
 

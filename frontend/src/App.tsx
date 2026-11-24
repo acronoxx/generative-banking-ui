@@ -12,7 +12,7 @@ export function App() {
   return (
     <div className="app-shell">
       <Header activePage="home" onHelp={() => setTopic("help")} />
-      <HomePage />
+      <HomePage onGuide={() => setTopic("prompts")} />
       <Footer onInformation={setTopic} />
       <InformationDialog topic={topic} onClose={() => setTopic(null)} />
     </div>

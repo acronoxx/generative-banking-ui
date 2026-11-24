@@ -21,6 +21,22 @@ const runtime = new CopilotRuntime({
 
 const app = express();
 app.use(createCopilotExpressHandler({ runtime, basePath: "/api/copilotkit" }));
+
+// Conversation titles: the page sends the first message of a conversation, the agent asks
+// the model for a short title (POST /title). Relayed here so that the page only talks to the runtime.
+// Declared after the CopilotKit handler: its CORS middleware also answers the page for this route.
+app.post("/api/title", express.json(), async (req, res) => {
+    try {
+        const response = await fetch(new URL("title", AGENT_URL), {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message: String(req.body?.message ?? "") }),
+        });
+        res.status(response.status).json(await response.json());
+    } catch {
+        res.status(502).json({ error: "Agent unreachable" });
+    }
+});
 app.listen(PORT, () =>
     console.log(`Runtime CopilotKit : http://localhost:${PORT}/api/copilotkit (agent : ${AGENT_URL})`),
 );

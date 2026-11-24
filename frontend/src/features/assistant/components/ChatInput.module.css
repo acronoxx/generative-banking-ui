@@ -1,0 +1,7 @@
+/* Send button of CopilotKit: black by default when it can be clicked, purple here.
+   CopilotKit's styles live in a CSS layer: this unlayered rule takes precedence.
+   Disabled (empty input), it keeps CopilotKit's light grey. */
+.sendButton:not(:disabled) {
+  background: var(--color-purple);
+  color: var(--color-white);
+}

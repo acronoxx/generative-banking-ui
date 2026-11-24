@@ -3,6 +3,9 @@
 
 * {
   box-sizing: border-box;
+  /* Thin scrollbars in the colors of the app, on every scrolling area (page, chat, sidebar) */
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-action-border) transparent;
 }
 
 body {

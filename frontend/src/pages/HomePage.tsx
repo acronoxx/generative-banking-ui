@@ -1,19 +1,14 @@
-import { CopilotChat } from "@copilotkit/react-core/v2";
 import { WelcomeSection } from "../components/WelcomeSection";
+import { ChatWorkspace } from "../features/assistant/components/ChatWorkspace";
 import styles from "./HomePage.module.css";
 
-// French texts of the CopilotKit chat (default texts are in English)
-const chatLabels = {
-  chatInputPlaceholder: "Posez une question sur vos comptes",
-  welcomeMessageText: "Comment puis-je vous aider aujourd’hui ?",
-  chatDisclaimerText: "SoprIA peut se tromper. Vérifiez les informations importantes.",
-};
+type HomePageProps = { onGuide: () => void };
 
-export function HomePage() {
+export function HomePage({ onGuide }: HomePageProps) {
   return (
     <main id="accueil" className={`page-container ${styles.main}`}>
       <WelcomeSection />
-      <CopilotChat labels={chatLabels} />
+      <ChatWorkspace onGuide={onGuide} />
     </main>
   );
 }
