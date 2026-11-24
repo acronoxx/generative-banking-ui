@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { App } from "./App";
 
 createRoot(document.getElementById("root")!).render(
-  <CopilotKitProvider runtimeUrl={import.meta.env.VITE_RUNTIME_URL}>
+  <CopilotKitProvider runtimeUrl={import.meta.env.VITE_RUNTIME_URL} enableInspector={false}>
     <App />
   </CopilotKitProvider>,
 );

@@ -1,0 +1,21 @@
+.main {
+  flex: 1;
+  padding-top: 28px;
+  padding-bottom: 32px;
+}
+
+@media (min-width: 1600px) {
+  .main {
+    padding-top: 36px;
+    padding-bottom: 44px;
+  }
+
+}
+
+@media (max-width: 760px) {
+  .main {
+    padding-top: 24px;
+    padding-bottom: 28px;
+  }
+
+}

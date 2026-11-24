@@ -45,6 +45,7 @@
 
 .navigation a, .navigation button {
   display: flex;
+  align-self: center;
   align-items: center;
   position: relative;
   border: 0;
@@ -63,7 +64,7 @@
 .active::after {
   content: '';
   position: absolute;
-  bottom: 12px;
+  bottom: -6px;
   inset-inline: 0;
   height: 3px;
   background: var(--color-purple);
@@ -127,44 +128,34 @@
 }
 
 @media (max-width: 760px) {
+  /* One row on small screens: name | navigation | actions */
   .inner {
-    height: auto;
-    min-height: 88px;
-    grid-template-columns: 1fr auto;
-    gap: 0;
-    padding-top: 18px;
+    height: 64px;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
   }
 
   .navigation {
-    grid-row: 2;
-    grid-column: 1 / -1;
-    height: 52px;
-    justify-content: flex-start;
-  }
-
-  .active::after {
-    bottom: 4px;
+    gap: 20px;
   }
 
   .actions .divider {
     display: none;
   }
 
+  /* Small screens: show only the Sopra Steria symbol, hide every text of the brand link */
+  .brand span {
+    display: none;
+  }
+
+  .brand svg {
+    width: 32px;
+    height: 27px;
+  }
+
 }
 
 @media (max-width: 600px) {
-  .brand {
-    gap: 12px;
-  }
-
-  .product {
-    font-size: 20px;
-  }
-
-  .brand .divider {
-    height: 22px;
-  }
-
   .help {
     font-size: 0;
     gap: 0;
