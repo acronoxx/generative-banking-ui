@@ -54,6 +54,11 @@ h1, h2, h3, p {
   outline-offset: 4px;
 }
 
+/* Elements focused by script only (page titles, profile sections): not interactive, no ring */
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 ::selection {
   background: var(--color-purple-light);
 }
