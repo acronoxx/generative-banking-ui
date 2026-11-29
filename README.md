@@ -1,89 +1,90 @@
-# SoprIA / Gen-UI Bank
+******SoprIA — Frontend******
+SoprIA est une application bancaire monopage (Single Page Application, SPA) développée avec React et TypeScript. Son frontend rassemble des interfaces bancaires interactives et un mécanisme local de Generative UI (GenUI) permettant d'afficher des modules métier à partir de commandes JSON validées.
 
-SoprIA is an academic team project exploring an AI-native banking application. Its intended interaction model combines natural-language requests with dynamic interfaces selected by an AI agent. The current repository implements the React and TypeScript frontend, including a local Generative UI (GenUI) renderer and banking workflows backed by mock services.
+Les parcours sont testables grâce à des services mockés. Le frontend fonctionne de manière autonome pour le développement et les démonstrations ; aucune opération bancaire réelle n'est exécutée.
+****Fonctionnalités****
+Module	Fonctionnalités frontend
+Accueil et profil	Interface de conversation, historique, raccourcis, consultation et édition locale de certaines informations du profil, préférences liées aux cartes.
+Consultation des comptes	Vue d'ensemble, détails, soldes, opérations et filtres de transactions.
+Virements bancaires	Sélection des comptes et bénéficiaires, virements immédiats, standards ou programmés, saisie, validation et récapitulatif.
+Gestion des bénéficiaires	Liste, recherche, filtres, ajout, modification et suppression avec confirmation.
+Cartes bancaires	Consultation des cartes, plafonds, options d'usage, blocage et déblocage, parcours de consultation PIN/CVV en développement.
+Assurances	Catalogue, détails des offres et contrats, souscription, modification et résiliation dans des parcours interactifs.
+Conseiller bancaire	Profil du conseiller, messagerie, calendrier, prise de rendez-vous, modification, annulation et historique.
 
-The frontend can be developed and tested independently. The current chatbot returns predefined demo messages; it does not invoke an AI agent or automatically select banking components from natural-language requests. No real banking operation is performed.
 
-## Project Responsibilities
-
-| Area | Current scope |
-| --- | --- |
-| Frontend | Implemented here as a Vite SPA with React, TypeScript, CSS Modules, mock services and a local GenUI registry. |
-| AI agent | Developed separately; agent connectivity and agent-generated UI commands are future integration work. |
-| Banking backend | Developed separately; authenticated banking APIs, real transactions and durable storage are not integrated here. |
-
-CopilotKit is not installed or integrated in this repository. The existing GenUI mechanism is local React code.
-
-## Frontend Features
-
-The application includes Home and Profile, account consultation, transfers, beneficiary management, card management, insurance management, and advisor messaging and appointments. These modules implement forms, validation, loading/error states and confirmations using fictional data. The Profile and Card Management views share reactive card data.
-
-The global Header and Footer are shared across views. Business modules render within the main content through GenUI, without adding public business routes or global navigation links. Transactional mock workflows and the test benches are restricted to development. See the [frontend feature details](frontend/README.md#frontend-features) for individual capabilities and limitations.
-
-## Getting Started
-
-Install Git, npm and **Node.js 22.19 or later**. Node.js 22.19.0 and npm 10.9.3 were used for local verification. The project does not declare a Node.js version in an `engines` field or version file; the recommendation covers the installed Vite requirement and the TypeScript test runner.
-
-```bash
-git clone https://github.com/acronoxx/generative-banking-ui.git
+Le Header et le Footer sont communs aux vues de l'application. Les modules métier s'affichent dans la zone principale de la SPA, sans ajout de liens métier à la navigation globale.
+****Technologies****
+**- React 19 et React DOM :** composants et interfaces utilisateur.
+**- TypeScript 6 :** typage des composants, modèles et contrats de services.
+**- Vite 8 : **serveur de développement et construction de l'application.
+**- CSS Modules et styles communs :** isolation des styles et identité visuelle SoprIA.
+**- GenUI local :** registre de composants, validation des commandes et moteur de rendu React.
+**- ESLint et Node.js Test Runner : **vérifications de qualité et tests.
+Le mécanisme GenUI est implémenté dans le frontend. Il n'utilise pas CopilotKit dans la version documentée.
+****Architecture du frontend****
+frontend/
+├── public/
+├── src/
+│   ├── components/     # Header, Footer, identité visuelle et composants partagés
+│   ├── pages/          # Accueil et Profil
+│   ├── features/       # Modules bancaires et interface de conversation
+│   │   ├── assistant/
+│   │   ├── profile/
+│   │   ├── accounts/
+│   │   ├── transfers/
+│   │   ├── beneficiaries/
+│   │   ├── cards/
+│   │   ├── insurance/
+│   │   └── advisor/
+│   ├── generative/     # Validation JSON, registre, renderer et banc d'essai
+│   ├── data/           # Contenus d'information partagés
+│   ├── styles/         # Styles globaux et tokens de design
+│   ├── App.tsx         # Composition de la SPA et layout partagé
+│   └── main.tsx        # Point d'entrée React
+├── package.json
+├── package-lock.json
+├── vite.config.ts
+└── README.md            # Documentation technique détaillée
+**Installation et lancement**
+Prérequis : Git, npm et Node.js 22.19 ou version ultérieure (version recommandée pour l'environnement décrit).
+git clone --branch frontend_dev https://github.com/acronoxx/generative-banking-ui.git
 cd generative-banking-ui/frontend
 npm ci
 npm run dev
-```
+Ouvrir l'adresse indiquée par Vite, généralement http://localhost:5173/. Si ce port est occupé, utiliser celui affiché dans le terminal.
+**Commandes utiles**
+À exécuter depuis frontend/ :
+npm test          # Exécuter les suites de tests déclarées
+npm run lint      # Vérifier les règles ESLint
+npm run build     # Vérifier TypeScript et générer dist/
+npm run preview   # Prévisualiser le build de production
+Sous Windows, npm.cmd peut remplacer npm si PowerShell bloque l'exécution de npm.ps1.
+Tester les composants avec GenUI
+En mode développement, ouvrir http://localhost:5173/?genui-demo. Saisir une commande JSON, puis cliquer sur « Afficher le composant ».
 
-Open the URL printed by Vite, normally [http://localhost:5173/](http://localhost:5173/). To test business components directly in development, open the [GenUI test bench](http://localhost:5173/?genui-demo) and use the [documented JSON commands](frontend/README.md#testing-components-with-genui).
+Exemple — consultation des comptes :
+{
+  "type": "account-consultation",
+  "props": {
+    "initialView": "overview"
+  }
+}
+**Types de commandes enregistrés :**
+Type	Module affiché
+account-consultation	Consultation des comptes
+bank-transfer	Virement bancaire
+beneficiary-management	Gestion des bénéficiaires
+card-management	Gestion des cartes
+insurance-management	Gestion des assurances
+advisor-management	Conseiller et rendez-vous
 
-No environment variables, API keys or backend credentials are required. On Windows, use `npm.cmd` if PowerShell blocks `npm.ps1`. `npm ci` installs the committed lockfile; use `npm install` when intentionally updating dependencies.
 
-Run these commands from `frontend/`:
+Les commandes sont validées avant le rendu et ne peuvent invoquer que des composants autorisés. Le banc d'essai est réservé au développement.
+Services mockés et tests
+Les services mockés permettent d'essayer les formulaires, validations, changements d'état et confirmations sans connexion à un service bancaire. Certaines données sont partagées entre modules, notamment les bénéficiaires et les virements, ainsi que les cartes et leurs résumés dans le profil.
 
-```bash
-npm test
-npm run lint
-npm run build
-npm run preview
-```
+Les modifications sont conservées en mémoire pendant la session et réinitialisées lors du rechargement complet de l'application. Le frontend ne fournit pas de persistance serveur.
 
-The build runs TypeScript checks and creates `frontend/dist/`. Preview serves that production build; development-only test benches are unavailable there.
-
-## Repository Structure
-
-```text
-generative-banking-ui/
-├── README.md                   # Project overview and entry point
-└── frontend/
-    ├── README.md               # Frontend architecture, modules and GenUI reference
-    ├── package.json
-    ├── package-lock.json
-    ├── vite.config.ts
-    ├── tsconfig*.json
-    ├── eslint.config.js
-    ├── public/
-    └── src/
-        ├── components/         # Shared layout, branding and UI
-        ├── pages/              # Home and Profile assembly
-        ├── features/           # Banking modules and assistant demo
-        ├── generative/         # Registry, command validation, renderer and test bench
-        ├── data/               # Shared informational content
-        ├── styles/             # Design tokens and global layout
-        ├── App.tsx
-        └── main.tsx
-```
-
-## Project Status
-
-| Category | Status |
-| --- | --- |
-| Frontend workflows | Implemented with mocks for accounts, transfers, beneficiaries, cards, insurance and advisor interactions. |
-| Conversational integration | Partial: chat history, composer and prompt shortcuts work; replies remain predefined and do not launch business workflows. |
-| Development tools | GenUI JSON test bench, dedicated module previews, unit/service tests, server-rendered component tests, lint and production build. |
-| Production banking | Not operational. Mock transactions, policies and appointments have no real-world effect. |
-| Future integrations | AI-agent command delivery, authenticated backend services, persistence, official documents and real security verification. |
-
-Mock data lives in browser memory and resets on a full reload. No backend, agent implementation or deployment pipeline is included in this repository. More detail is available in the [frontend status and limitations](frontend/README.md#project-status).
-
-## Collaboration and Documentation
-
-SoprIA is developed collaboratively as an academic project. The **`frontend_dev`** branch is dedicated to frontend development. Team members can use separate feature branches and submit changes for review.
-
-The [frontend README](frontend/README.md) is the technical reference for architecture, services, testing, development URLs and accepted GenUI commands. Follow its [development guidelines](frontend/README.md#development-guidelines) when extending the application.
+Les commandes npm test, npm run lint et npm run build permettent de vérifier respectivement les suites déclarées, les règles de code et la compilation. Les résultats dépendent de l'état local du dépôt et doivent être contrôlés avant chaque livraison.
+(frontend/README.md).
