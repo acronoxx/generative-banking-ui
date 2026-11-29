@@ -23,28 +23,6 @@ export interface BankAccount {
   description?: string
 }
 
-export interface BankCard {
-  id: string
-  name: string
-  lastFour: string
-  expiresAt: string
-  active: boolean
-}
-
-export interface PaymentLimit {
-  total: number
-  used: number
-  currency: string
-  rollingDays: number
-}
-
-export interface CustomerPreferences {
-  contactless: boolean
-  contactlessLimit: number
-  internationalZone: string
-  onlinePayments: boolean
-}
-
 export interface SecuritySettings {
   deviceName: string
   lastValidation: string
@@ -67,9 +45,6 @@ export interface UserProfile {
   certified: boolean
   personal: PersonalInformation
   accounts: BankAccount[]
-  card: BankCard | null
-  paymentLimit: PaymentLimit | null
-  preferences: CustomerPreferences
   security: SecuritySettings
   advisor: BankingAdvisor | null
   support: { name: string; hours: string }

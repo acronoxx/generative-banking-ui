@@ -7,7 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test src/features/assistant/conversation.test.mjs",
+    "test": "node --experimental-strip-types --test src/features/assistant/conversation.test.mjs src/features/accounts/accounts.test.mjs src/features/transfers/transfers.test.mjs src/features/beneficiaries/beneficiaries.test.mjs src/features/cards/cards.test.mjs src/features/cards/cards-view.test.mjs src/features/insurance/insurance.test.mjs src/features/advisor/advisor.test.mjs src/generative/renderer.test.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

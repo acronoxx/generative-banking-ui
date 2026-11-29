@@ -1,9 +1,10 @@
 import { Icon } from '../../../components/ui/Icon'
 import type { UserProfile } from '../types'
+import type { CardsSnapshot } from '../../cards/types'
 import styles from './ProfileSections.module.css'
 
-export function ProfileOverview({ profile, onUnavailable }: { profile: UserProfile; onUnavailable: () => void }) {
-  const { personal, accounts, card } = profile
+export function ProfileOverview({ profile, cardsState, onAccounts }: { profile: UserProfile; cardsState: CardsSnapshot; onAccounts?: () => void }) {
+  const { personal, accounts } = profile
   return (
     <section className={styles.panel} aria-labelledby="overview-title">
       <div className={styles.overview}>
@@ -20,10 +21,7 @@ export function ProfileOverview({ profile, onUnavailable }: { profile: UserProfi
             </div>
           </div>
         </div>
-        <div className={styles.overviewActions}>
-          <button type="button" className={styles.softButton} onClick={onUnavailable}><Icon name="camera" size={16} />Changer la photo</button>
-          <button type="button" className={styles.button} onClick={onUnavailable}><Icon name="file" size={16} />Attestation bancaire</button>
-        </div>
+        {onAccounts && <button type="button" className={styles.button} onClick={onAccounts}><Icon name="bank" size={16} />Consulter mes comptes</button>}
       </div>
       <div className={styles.accountGrid}>
         {accounts.map((account) => <div className={styles.summary} key={account.id}>
@@ -33,11 +31,11 @@ export function ProfileOverview({ profile, onUnavailable }: { profile: UserProfi
         </div>)}
         {accounts.length === 0 && <p className={styles.muted}>Aucun compte associé.</p>}
         <div className={styles.summary}>
-          <h3 className={styles.eyebrow}>Moyen de paiement</h3>
-          {card ? <>
-            <div className={styles.between}><strong>{card.name}</strong><span className={styles.badge}>{card.active ? 'Active' : 'Inactive'}</span></div>
-            <p className={styles.mono}>N° **** {card.lastFour} · {card.expiresAt}</p>
-          </> : <p>Aucune carte associée.</p>}
+          <h3 className={styles.eyebrow}>Moyens de paiement</h3>
+          {cardsState.loading ? <p>Chargement des cartes…</p> : cardsState.error ? <p>Les cartes n’ont pas pu être chargées.</p> : cardsState.cards.length ? cardsState.cards.map((card) => <div className={styles.summaryCard} key={card.id}>
+            <div className={styles.between}><strong>{card.brand}</strong><span className={card.blocked ? styles.blockedBadge : styles.badge}>{card.blocked ? 'Bloquée temporairement' : 'Active'}</span></div>
+            <p className={styles.mono}>N° •••• {card.lastFour} · {card.expiresAt}</p>
+          </div>) : <p>Aucune carte associée.</p>}
         </div>
       </div>
     </section>

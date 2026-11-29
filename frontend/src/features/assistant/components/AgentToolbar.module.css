@@ -21,28 +21,14 @@
   color: var(--color-purple);
 }
 
-.selector {
-  display: flex;
+.assistantLabel {
+  display: inline-flex;
   align-items: center;
-  position: relative;
-  color: var(--color-purple);
-}
-
-.selector select {
-  appearance: none;
-  padding: 6px 34px 6px 12px;
-  border: 0;
+  padding: 6px 12px;
   border-radius: 20px;
   color: var(--color-purple);
   background: #f7f3fb;
   font-size: 12px;
-  cursor: pointer;
-}
-
-.selector svg {
-  position: absolute;
-  right: 10px;
-  pointer-events: none;
 }
 
 @media (max-width: 900px) {
@@ -63,9 +49,9 @@
     font-size: 12px;
   }
 
-  .selector select {
+  .assistantLabel {
     font-size: 11px;
-    padding-left: 8px;
+    padding-inline: 8px;
   }
 
 }

@@ -18,9 +18,6 @@ export const mockUserProfile: UserProfile = {
     { id: 'demo-current', kind: 'current', name: 'Compte Courant Particulier', maskedNumber: 'FR•• •••• •••• •••• •••• ••01' },
     { id: 'demo-savings', kind: 'savings', name: 'Livret A Solidaire', description: 'Rémunération réglementée — exemple' },
   ],
-  card: { id: 'demo-card', name: 'Visa Premier', lastFour: '4892', expiresAt: '09/28', active: true },
-  paymentLimit: { total: 3000, used: 850, currency: 'EUR', rollingDays: 7 },
-  preferences: { contactless: true, contactlessLimit: 50, internationalZone: 'Zone Euro & International', onlinePayments: true },
   security: {
     deviceName: 'iPhone 15 Pro (démo)', lastValidation: '2026-01-14T09:14:00+01:00',
     codeUpdatedAt: '2025-11-30', trustedContactName: null,

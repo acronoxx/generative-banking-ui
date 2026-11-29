@@ -7,20 +7,16 @@ const links: { id: string; label: string; icon: IconName }[] = [
   { id: 'coordonnees', label: 'État civil & Coordonnées', icon: 'user' },
   { id: 'comptes', label: 'Comptes & Plafonds', icon: 'bank' },
   { id: 'securite', label: 'Sécurité & Clé Digitale', icon: 'shield' },
-  { id: 'documents', label: 'Relevés & e-Documents', icon: 'file' },
-  { id: 'alertes', label: 'Alertes & Notifications', icon: 'bell' },
 ]
 
-type Props = { advisor: BankingAdvisor | null; section: string; onUnavailable: () => void }
+type Props = { advisor: BankingAdvisor | null; section: string; onBooking?: () => void; onContact?: () => void }
 
-export function ProfileSidebar({ advisor, section, onUnavailable }: Props) {
+export function ProfileSidebar({ advisor, section, onBooking, onContact }: Props) {
   return (
     <aside className={styles.sidebar} aria-label="Navigation du profil et conseiller">
       <nav className={`${styles.panel} ${styles.navigation}`} aria-label="Rubriques du profil">
         <h2 className={styles.eyebrow}>Navigation</h2>
-        {links.map((link) => link.id === 'documents' || link.id === 'alertes' ? (
-          <button type="button" key={link.id} onClick={onUnavailable}><Icon name={link.icon} size={17} />{link.label}</button>
-        ) : (
+        {links.map((link) => (
           <a key={link.id} href={`#/profil/${link.id}`} className={section === link.id ? styles.selected : undefined}
             aria-current={section === link.id ? 'location' : undefined}>
             <Icon name={link.icon} size={17} />{link.label}
@@ -38,10 +34,10 @@ export function ProfileSidebar({ advisor, section, onUnavailable }: Props) {
             <span className={styles.advisorAvatar} aria-hidden="true">{advisor.initials}</span>
             <div><h3>{advisor.name}</h3><p>{advisor.role}</p><p>{advisor.agency}</p></div>
           </div>
-          <div className={styles.buttonRow}>
-            <button type="button" className={styles.softButton} onClick={onUnavailable}><Icon name="calendar" size={16} />Rendez-vous</button>
-            <button type="button" className={styles.button} onClick={onUnavailable}><Icon name="mail" size={16} />Message</button>
-          </div>
+          {(onBooking || onContact) && <div className={styles.buttonRow}>
+            {onBooking && <button type="button" className={styles.softButton} onClick={onBooking}><Icon name="calendar" size={16} />Rendez-vous</button>}
+            {onContact && <button type="button" className={styles.button} onClick={onContact}><Icon name="mail" size={16} />Message</button>}
+          </div>}
         </> : <p className={styles.muted}>Aucun conseiller affecté à ce profil.</p>}
       </section>
       <div className={styles.securityNote}>

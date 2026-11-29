@@ -271,12 +271,6 @@
   font-size: 10px;
 }
 
-.overviewActions  {
-  display: grid;
-  gap: 8px;
-  flex-shrink: 0;
-}
-
 .accountGrid  {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -384,6 +378,12 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px;
 }
+
+.cardSummary + .cardSummary { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--color-border); }
+.cardSummaryHeading { margin-bottom: 14px; }
+.cardSummary h4 { margin: 0; font-size: 12px; font-weight: 650; }
+.summaryCard { margin-top: 10px; }
+.blockedBadge { padding: 2px 7px; border-radius: 4px; color: var(--color-danger); background: var(--color-page); font-size: 10px; }
 
 .innerCard  {
   display: flex;
@@ -497,10 +497,6 @@
   color: var(--color-purple);
 }
 
-.securityGrid .cardActions  {
-  margin-top: 20px;
-}
-
 .editForm  {
   display: grid;
   gap: 10px;
@@ -542,11 +538,6 @@
   .overview  {
     align-items: flex-start;
     flex-direction: column;
-  }
-
-  .overviewActions  {
-    display: flex;
-    flex-wrap: wrap;
   }
 
   .accountGrid, .securityGrid  {

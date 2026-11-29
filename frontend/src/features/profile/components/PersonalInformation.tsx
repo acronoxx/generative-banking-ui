@@ -2,11 +2,11 @@ import type { PersonalInformation as PersonalInformationData } from '../types'
 import { formatDate } from '../format'
 import styles from './ProfileSections.module.css'
 
-type Props = { personal: PersonalInformationData; onEdit: () => void; onUnavailable: () => void }
+type Props = { personal: PersonalInformationData; onEdit: () => void }
 
-export function PersonalInformation({ personal, onEdit, onUnavailable }: Props) {
+export function PersonalInformation({ personal, onEdit }: Props) {
   const rows = [
-    { label: 'Nom & Prénoms légaux', value: personal.legalName, badge: personal.identityVerified ? 'Vérifié sur CNI' : 'À vérifier', action: 'Justificatif', onClick: onUnavailable },
+    { label: 'Nom & Prénoms légaux', value: personal.legalName, badge: personal.identityVerified ? 'Vérifié sur CNI' : 'À vérifier' },
     { label: 'Date et lieu de naissance', value: `${formatDate(personal.birthDate, true)} à ${personal.birthPlace}` },
     { label: 'Adresse email de contact', value: personal.email, badge: personal.emailVerified ? 'Vérifiée' : 'Non vérifiée', action: 'Modifier', onClick: onEdit },
     { label: 'Numéro de mobile sécurisé', value: personal.phone, badge: personal.phoneVerified ? 'Lié Clé Digitale' : 'Non vérifié', action: 'Modifier', onClick: onEdit },

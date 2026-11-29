@@ -13,3 +13,14 @@
 .skipLink:focus {
   transform: translateY(0);
 }
+
+.devContent {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+}
+
+.devContent > :last-child {
+  flex: 1;
+}

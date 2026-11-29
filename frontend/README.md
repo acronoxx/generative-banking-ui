@@ -13,7 +13,7 @@ As a single-page application (SPA), it updates conversations and profile content
 - **Vite** with the React plugin for development and production builds.
 - **CSS Modules** for component styles, with shared CSS design tokens.
 - **ESLint** with TypeScript, React Hooks, and React Refresh rules.
-- **Node.js built-in test runner** for conversation logic tests.
+- **Node.js built-in test runner** for feature logic and GenUI rendering tests.
 
 Navigation uses browser URL hashes and React hooks; no routing library or global state library is installed. Branding and icons use local SVG components.
 
@@ -35,7 +35,9 @@ Navigation uses browser URL hashes and React hooks; no routing library or global
 
 Chat replies are predefined, and banking information is fictional. Conversations and profile edits remain in memory across page navigation and reset on browser reload. Attachment contents are neither read nor uploaded. Changed email addresses and phone numbers lose their verification badges.
 
-Document downloads, photo changes, advisor contact, appointments, card controls, payment-limit changes, and security actions display an unavailable-feature message. They do not perform real operations.
+In development, profile shortcuts open existing account, card-limit, card-blocking and advisor workflows through `GenerativeRenderer`. Account actions open transfers, scheduled savings deposits and appointments. Beneficiaries can open a transfer with their details preselected, including newly created mock beneficiaries. Return buttons restore the originating account or beneficiary. The profile displays each card's limits, NFC/international/ATM settings and status from the same reactive snapshot as card management.
+
+Unsupported RIB/certificate downloads, photo changes, identity-document actions, document/notification shortcuts, device management, login-code changes, trusted-contact actions and insurance document downloads have been removed. The generic unavailable-feature dialog has been removed; useful confirmations remain. Transactional mock workflows and their profile shortcuts are gated to development and explicitly labeled as simulations. The production build does not expose them through GenUI.
 
 ### Feature status and remaining work
 
@@ -43,7 +45,7 @@ Document downloads, photo changes, advisor contact, appointments, card controls,
 | --- | --- |
 | Banking chatbot | Implemented with predefined responses. |
 | User profile | Implemented using mock data, with local contact edits. |
-| Bank transfer interface | In development; not yet integrated into this React frontend. |
+| Accounts, transfers, beneficiaries, cards, insurance, advisor | Existing modules rendered through the shared GenUI registry; transactional simulations are reserved for development. |
 | Real bank transfers | Awaiting backend integration. |
 
 The transfer quick action currently prefills a message; it does not open a transfer form or send money. AI responses, authentication, persistent storage, official documents, and security verification also await backend integration.
@@ -122,7 +124,7 @@ Run these commands from `frontend/`:
 | --- | --- |
 | `npm run dev` | Start the Vite development server. |
 | `npm run lint` | Check TypeScript/TSX code and React rules with ESLint. |
-| `npm test` | Run the conversation logic tests with Node.js. |
+| `npm test` | Run conversation, banking mock, validation and GenUI rendering tests with Node.js. |
 | `npm run build` | Run TypeScript checks and generate `dist/`. |
 | `npm run preview` | Serve the generated build locally after building. |
 
@@ -132,7 +134,7 @@ Run these commands from `frontend/`:
 
 **Navigation:** `App.tsx` listens for hash changes. `#/accueil` opens Home, `#/profil` opens Profile, and links such as `#/profil/securite` target profile sections. Both pages remain mounted, preserving their local state while switching views. Browser back and forward work without a full reload.
 
-**Profile:** `useProfile` loads the mock profile through `getUserProfile`. Typed display components render the overview, personal information, banking preferences, and security cards. Loading, error/retry, and empty-profile states are included. The edit dialog updates local contact details; service-dependent actions open an information dialog.
+**Profile:** `useProfile` loads the mock profile through `getUserProfile`. Typed display components render the overview, personal information, banking preferences, and security cards. Loading, error/retry, and empty-profile states are included. The edit dialog updates local contact details. In development, banking shortcuts replace only the main content through `GenerativeRenderer`; the original Header, Footer and chat state stay mounted. `useCards` uses a shared store per `CardsService` with `useSyncExternalStore`; successful mutations and service notifications update all subscribers. Card data is retained across component mounts. Loading and read errors are distinguished from a confirmed empty card list.
 
 ## Mock Data and Future Backend Integration
 
@@ -140,7 +142,8 @@ Mock data lets the team develop the interface without a banking service:
 
 - `src/features/assistant/data/assistant.data.ts`: initial conversations and quick-action prompts.
 - `src/features/assistant/conversation.ts`: predefined assistant replies.
-- `src/features/profile/data/profile.mock.ts`: fictional profile, accounts, card, limits, preferences, security, and advisor data.
+- `src/features/profile/data/profile.mock.ts`: fictional personal details, accounts, security and advisor data. Card data is not duplicated here.
+- `src/features/cards/services/cards.service.ts`: shared mock card data; `data/cards.store.ts` publishes reactive snapshots to the profile and card management.
 - `src/data/information.ts`: shared informational text.
 
 Each feature defines its models in `types.ts`, and presentation components consume typed props. To connect profile data, replace the mock adapter in `src/features/profile/data/profile.repository.ts` with an API client and connect contact updates in `useProfile` to backend persistence and validation. For chat, introduce service calls through `useAssistantDemo` with loading and error handling.
@@ -157,7 +160,7 @@ Authentication, authorization, banking validation, and persistence still require
 - Keep demo behavior explicit; do not imply that banking operations succeeded.
 - Before pushing, run `npm run lint`, `npm test`, and `npm run build`. Check both pages and responsive layouts when changing the UI.
 
-The current automated tests cover conversation identities, titles, history, multiline messages, and attachment metadata; they are not a complete UI test suite.
+The automated tests cover conversations, account filters, mock operations and errors, transfer validation, beneficiaries, cards, insurance, appointments, JSON command validation and GenUI rendering, including production restrictions. They are not a complete UI test suite.
 
 ## Git Workflow
 
