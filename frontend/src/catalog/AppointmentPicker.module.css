@@ -1,0 +1,47 @@
+/* Slot grid and chosen slot summary, as the booking calendar of the advisor module */
+.slots {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.slot {
+  min-height: 38px;
+  padding: 6px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-page);
+  color: var(--color-text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.slot:hover, .slot:focus-visible {
+  border-color: var(--color-purple-dark);
+  background: var(--color-purple-light);
+}
+
+.chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-purple-light);
+  color: var(--color-purple-dark);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Icon tile on the purple background of the summary */
+.chosen > span:first-child {
+  background: var(--color-white);
+}
+
+.chosen small {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12px;
+}

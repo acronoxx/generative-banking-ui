@@ -1,0 +1,1146 @@
+{
+ "catalogId": "copilotkit://banking",
+ "components": {
+  "Text": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "Text"
+      },
+      "accessibility": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "A JSON Pointer path to a value in the data model."
+            }
+           },
+           "required": [
+            "path"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+          },
+          {
+           "type": "object",
+           "properties": {
+            "call": {
+             "type": "string",
+             "description": "The name of the function to call."
+            },
+            "args": {
+             "type": "object",
+             "additionalProperties": {},
+             "description": "Arguments passed to the function."
+            },
+            "returnType": {
+             "type": "string",
+             "enum": [
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "any",
+              "void"
+             ],
+             "default": "boolean"
+            }
+           },
+           "required": [
+            "call",
+            "args"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+          }
+         ],
+         "description": "REF:common_types.json#/$defs/DynamicString|A short string used by assistive technologies to convey the purpose of an element."
+        },
+        "description": {
+         "$ref": "#/properties/accessibility/properties/label",
+         "description": "REF:common_types.json#/$defs/DynamicString|Additional information provided by assistive technologies about an element."
+        }
+       },
+       "additionalProperties": false,
+       "description": "REF:common_types.json#/$defs/AccessibilityAttributes|Attributes to enhance accessibility."
+      },
+      "weight": {
+       "type": "number",
+       "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+      },
+      "text": {
+       "anyOf": [
+        {
+         "$ref": "#/properties/accessibility/properties/label/anyOf/0"
+        },
+        {
+         "$ref": "#/properties/accessibility/properties/label/anyOf/1"
+        },
+        {
+         "$ref": "#/properties/accessibility/properties/label/anyOf/2"
+        }
+       ],
+       "description": "The text content to display. While simple Markdown formatting is supported (i.e. without HTML, images, or links), utilizing dedicated UI components is generally preferred for a richer and more structured presentation."
+      },
+      "variant": {
+       "type": "string",
+       "enum": [
+        "h1",
+        "h2",
+        "h3",
+        "h4",
+        "h5",
+        "caption",
+        "body"
+       ],
+       "default": "body",
+       "description": "A hint for the base text style."
+      }
+     },
+     "required": [
+      "component",
+      "text"
+     ]
+    }
+   ]
+  },
+  "Row": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "Row"
+      },
+      "accessibility": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "A JSON Pointer path to a value in the data model."
+            }
+           },
+           "required": [
+            "path"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+          },
+          {
+           "type": "object",
+           "properties": {
+            "call": {
+             "type": "string",
+             "description": "The name of the function to call."
+            },
+            "args": {
+             "type": "object",
+             "additionalProperties": {},
+             "description": "Arguments passed to the function."
+            },
+            "returnType": {
+             "type": "string",
+             "enum": [
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "any",
+              "void"
+             ],
+             "default": "boolean"
+            }
+           },
+           "required": [
+            "call",
+            "args"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+          }
+         ],
+         "description": "REF:common_types.json#/$defs/DynamicString|A short string used by assistive technologies to convey the purpose of an element."
+        },
+        "description": {
+         "$ref": "#/properties/accessibility/properties/label",
+         "description": "REF:common_types.json#/$defs/DynamicString|Additional information provided by assistive technologies about an element."
+        }
+       },
+       "additionalProperties": false,
+       "description": "REF:common_types.json#/$defs/AccessibilityAttributes|Attributes to enhance accessibility."
+      },
+      "weight": {
+       "type": "number",
+       "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+      },
+      "children": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "description": "REF:common_types.json#/$defs/ComponentId|The unique identifier for a component."
+         },
+         "description": "A static list of child component IDs."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "componentId": {
+           "$ref": "#/properties/children/anyOf/0/items"
+          },
+          "path": {
+           "type": "string",
+           "description": "The path to the list of component property objects in the data model."
+          }
+         },
+         "required": [
+          "componentId",
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "A template for generating a dynamic list of children."
+        }
+       ],
+       "description": "Defines the children. Use an array of strings for a fixed set of children, or a template object to generate children from a data list. Children cannot be defined inline, they must be referred to by ID."
+      },
+      "justify": {
+       "type": "string",
+       "enum": [
+        "center",
+        "end",
+        "spaceAround",
+        "spaceBetween",
+        "spaceEvenly",
+        "start",
+        "stretch"
+       ],
+       "default": "start",
+       "description": "Defines the arrangement of children along the main axis (horizontally). Use 'spaceBetween' to push items to the edges, or 'start'/'end'/'center' to pack them together."
+      },
+      "align": {
+       "type": "string",
+       "enum": [
+        "start",
+        "center",
+        "end",
+        "stretch"
+       ],
+       "default": "stretch",
+       "description": "Defines the alignment of children along the cross axis (vertically). This is similar to the CSS 'align-items' property, but uses camelCase values (e.g., 'start')."
+      }
+     },
+     "required": [
+      "component",
+      "children"
+     ]
+    }
+   ]
+  },
+  "Column": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "Column"
+      },
+      "accessibility": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "A JSON Pointer path to a value in the data model."
+            }
+           },
+           "required": [
+            "path"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+          },
+          {
+           "type": "object",
+           "properties": {
+            "call": {
+             "type": "string",
+             "description": "The name of the function to call."
+            },
+            "args": {
+             "type": "object",
+             "additionalProperties": {},
+             "description": "Arguments passed to the function."
+            },
+            "returnType": {
+             "type": "string",
+             "enum": [
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "any",
+              "void"
+             ],
+             "default": "boolean"
+            }
+           },
+           "required": [
+            "call",
+            "args"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+          }
+         ],
+         "description": "REF:common_types.json#/$defs/DynamicString|A short string used by assistive technologies to convey the purpose of an element."
+        },
+        "description": {
+         "$ref": "#/properties/accessibility/properties/label",
+         "description": "REF:common_types.json#/$defs/DynamicString|Additional information provided by assistive technologies about an element."
+        }
+       },
+       "additionalProperties": false,
+       "description": "REF:common_types.json#/$defs/AccessibilityAttributes|Attributes to enhance accessibility."
+      },
+      "weight": {
+       "type": "number",
+       "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+      },
+      "children": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "string",
+          "description": "REF:common_types.json#/$defs/ComponentId|The unique identifier for a component."
+         },
+         "description": "A static list of child component IDs."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "componentId": {
+           "$ref": "#/properties/children/anyOf/0/items"
+          },
+          "path": {
+           "type": "string",
+           "description": "The path to the list of component property objects in the data model."
+          }
+         },
+         "required": [
+          "componentId",
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "A template for generating a dynamic list of children."
+        }
+       ],
+       "description": "Defines the children. Use an array of strings for a fixed set of children, or a template object to generate children from a data list. Children cannot be defined inline, they must be referred to by ID."
+      },
+      "justify": {
+       "type": "string",
+       "enum": [
+        "start",
+        "center",
+        "end",
+        "spaceBetween",
+        "spaceAround",
+        "spaceEvenly",
+        "stretch"
+       ],
+       "default": "start",
+       "description": "Defines the arrangement of children along the main axis (vertically). Use 'spaceBetween' to push items to the edges (e.g. header at top, footer at bottom), or 'start'/'end'/'center' to pack them together."
+      },
+      "align": {
+       "type": "string",
+       "enum": [
+        "center",
+        "end",
+        "start",
+        "stretch"
+       ],
+       "default": "stretch",
+       "description": "Defines the alignment of children along the cross axis (horizontally). This is similar to the CSS 'align-items' property."
+      }
+     },
+     "required": [
+      "component",
+      "children"
+     ]
+    }
+   ]
+  },
+  "Card": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "Card"
+      },
+      "accessibility": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "A JSON Pointer path to a value in the data model."
+            }
+           },
+           "required": [
+            "path"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+          },
+          {
+           "type": "object",
+           "properties": {
+            "call": {
+             "type": "string",
+             "description": "The name of the function to call."
+            },
+            "args": {
+             "type": "object",
+             "additionalProperties": {},
+             "description": "Arguments passed to the function."
+            },
+            "returnType": {
+             "type": "string",
+             "enum": [
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "any",
+              "void"
+             ],
+             "default": "boolean"
+            }
+           },
+           "required": [
+            "call",
+            "args"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+          }
+         ],
+         "description": "REF:common_types.json#/$defs/DynamicString|A short string used by assistive technologies to convey the purpose of an element."
+        },
+        "description": {
+         "$ref": "#/properties/accessibility/properties/label",
+         "description": "REF:common_types.json#/$defs/DynamicString|Additional information provided by assistive technologies about an element."
+        }
+       },
+       "additionalProperties": false,
+       "description": "REF:common_types.json#/$defs/AccessibilityAttributes|Attributes to enhance accessibility."
+      },
+      "weight": {
+       "type": "number",
+       "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+      },
+      "child": {
+       "type": "string",
+       "description": "The ID of the single child component to be rendered inside the card. To display multiple elements, you MUST wrap them in a layout component (like Column or Row) and pass that container's ID here. Do NOT pass multiple IDs or a non-existent ID. Do NOT define the child component inline."
+      }
+     },
+     "required": [
+      "component",
+      "child"
+     ]
+    }
+   ]
+  },
+  "Divider": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "Divider"
+      },
+      "accessibility": {
+       "type": "object",
+       "properties": {
+        "label": {
+         "anyOf": [
+          {
+           "type": "string"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "path": {
+             "type": "string",
+             "description": "A JSON Pointer path to a value in the data model."
+            }
+           },
+           "required": [
+            "path"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+          },
+          {
+           "type": "object",
+           "properties": {
+            "call": {
+             "type": "string",
+             "description": "The name of the function to call."
+            },
+            "args": {
+             "type": "object",
+             "additionalProperties": {},
+             "description": "Arguments passed to the function."
+            },
+            "returnType": {
+             "type": "string",
+             "enum": [
+              "string",
+              "number",
+              "boolean",
+              "array",
+              "object",
+              "any",
+              "void"
+             ],
+             "default": "boolean"
+            }
+           },
+           "required": [
+            "call",
+            "args"
+           ],
+           "additionalProperties": false,
+           "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+          }
+         ],
+         "description": "REF:common_types.json#/$defs/DynamicString|A short string used by assistive technologies to convey the purpose of an element."
+        },
+        "description": {
+         "$ref": "#/properties/accessibility/properties/label",
+         "description": "REF:common_types.json#/$defs/DynamicString|Additional information provided by assistive technologies about an element."
+        }
+       },
+       "additionalProperties": false,
+       "description": "REF:common_types.json#/$defs/AccessibilityAttributes|Attributes to enhance accessibility."
+      },
+      "weight": {
+       "type": "number",
+       "description": "The relative weight of this component within a Row or Column. This is similar to the CSS 'flex-grow' property. Note: this may ONLY be set when the component is a direct descendant of a Row or Column."
+      },
+      "axis": {
+       "type": "string",
+       "enum": [
+        "horizontal",
+        "vertical"
+       ],
+       "default": "horizontal",
+       "description": "The orientation of the divider."
+      }
+     },
+     "required": [
+      "component"
+     ]
+    }
+   ]
+  },
+  "AccountCard": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "AccountCard"
+      },
+      "accountType": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "A JSON Pointer path to a value in the data model."
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "call": {
+           "type": "string",
+           "description": "The name of the function to call."
+          },
+          "args": {
+           "type": "object",
+           "additionalProperties": {},
+           "description": "Arguments passed to the function."
+          },
+          "returnType": {
+           "type": "string",
+           "enum": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "any",
+            "void"
+           ],
+           "default": "boolean"
+          }
+         },
+         "required": [
+          "call",
+          "args"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+        }
+       ],
+       "description": "Type of account: bind to account_type"
+      },
+      "maskedIban": {
+       "anyOf": [
+        {
+         "$ref": "#/properties/accountType/anyOf/0"
+        },
+        {
+         "$ref": "#/properties/accountType/anyOf/1"
+        },
+        {
+         "$ref": "#/properties/accountType/anyOf/2"
+        }
+       ],
+       "description": "Masked IBAN: bind to masked_iban"
+      },
+      "balance": {
+       "anyOf": [
+        {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        {
+         "$ref": "#/properties/accountType/anyOf/1"
+        }
+       ],
+       "description": "Balance in euros: bind to balance (the page formats it)"
+      }
+     },
+     "required": [
+      "component",
+      "accountType",
+      "maskedIban",
+      "balance"
+     ]
+    }
+   ]
+  },
+  "TransactionList": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "TransactionList"
+      },
+      "title": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "A JSON Pointer path to a value in the data model."
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "call": {
+           "type": "string",
+           "description": "The name of the function to call."
+          },
+          "args": {
+           "type": "object",
+           "additionalProperties": {},
+           "description": "Arguments passed to the function."
+          },
+          "returnType": {
+           "type": "string",
+           "enum": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "any",
+            "void"
+           ],
+           "default": "boolean"
+          }
+         },
+         "required": [
+          "call",
+          "args"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+        }
+       ],
+       "description": "Optional title, for example « Dernières opérations du compte courant »"
+      },
+      "transactions": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "transaction_date": {
+            "type": "string"
+           },
+           "description": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "merchant": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "category": {
+            "type": [
+             "string",
+             "null"
+            ]
+           },
+           "amount": {
+            "type": [
+             "number",
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "transaction_date",
+           "amount"
+          ],
+          "additionalProperties": false
+         }
+        },
+        {
+         "$ref": "#/properties/title/anyOf/1"
+        }
+       ],
+       "description": "Transactions: bind to the get_recent_transactions result"
+      }
+     },
+     "required": [
+      "component",
+      "transactions"
+     ]
+    }
+   ]
+  },
+  "SpendingChart": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "SpendingChart"
+      },
+      "title": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "A JSON Pointer path to a value in the data model."
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "call": {
+           "type": "string",
+           "description": "The name of the function to call."
+          },
+          "args": {
+           "type": "object",
+           "additionalProperties": {},
+           "description": "Arguments passed to the function."
+          },
+          "returnType": {
+           "type": "string",
+           "enum": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "any",
+            "void"
+           ],
+           "default": "boolean"
+          }
+         },
+         "required": [
+          "call",
+          "args"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+        }
+       ],
+       "description": "Title with the period, for example « Dépenses d’octobre 2026 »"
+      },
+      "items": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "category_name": {
+            "type": "string"
+           },
+           "total": {
+            "type": [
+             "number",
+             "string"
+            ]
+           }
+          },
+          "required": [
+           "category_name",
+           "total"
+          ],
+          "additionalProperties": false
+         }
+        },
+        {
+         "$ref": "#/properties/title/anyOf/1"
+        }
+       ],
+       "description": "Total per category: bind to the get_spending_by_category result"
+      }
+     },
+     "required": [
+      "component",
+      "title",
+      "items"
+     ]
+    }
+   ]
+  },
+  "ProductCard": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "ProductCard"
+      },
+      "name": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "A JSON Pointer path to a value in the data model."
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "call": {
+           "type": "string",
+           "description": "The name of the function to call."
+          },
+          "args": {
+           "type": "object",
+           "additionalProperties": {},
+           "description": "Arguments passed to the function."
+          },
+          "returnType": {
+           "type": "string",
+           "enum": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "any",
+            "void"
+           ],
+           "default": "boolean"
+          }
+         },
+         "required": [
+          "call",
+          "args"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+        }
+       ],
+       "description": "Name of the product: bind to name"
+      },
+      "productType": {
+       "anyOf": [
+        {
+         "$ref": "#/properties/name/anyOf/0"
+        },
+        {
+         "$ref": "#/properties/name/anyOf/1"
+        },
+        {
+         "$ref": "#/properties/name/anyOf/2"
+        }
+       ],
+       "description": "Type of product: bind to product_type"
+      },
+      "description": {
+       "$ref": "#/properties/productType",
+       "description": "Short description: bind to description"
+      },
+      "monthlyFee": {
+       "anyOf": [
+        {
+         "type": [
+          "number",
+          "string"
+         ]
+        },
+        {
+         "$ref": "#/properties/name/anyOf/1"
+        }
+       ],
+       "description": "Monthly fee in euros: bind to monthly_fee (the page formats it)"
+      }
+     },
+     "required": [
+      "component",
+      "name",
+      "monthlyFee"
+     ]
+    }
+   ]
+  },
+  "AppointmentPicker": {
+   "allOf": [
+    {
+     "$ref": "common_types.json#/$defs/ComponentCommon"
+    },
+    {
+     "properties": {
+      "component": {
+       "const": "AppointmentPicker"
+      },
+      "advisorName": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "object",
+         "properties": {
+          "path": {
+           "type": "string",
+           "description": "A JSON Pointer path to a value in the data model."
+          }
+         },
+         "required": [
+          "path"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/DataBinding|A JSON Pointer path to a value in the data model."
+        },
+        {
+         "type": "object",
+         "properties": {
+          "call": {
+           "type": "string",
+           "description": "The name of the function to call."
+          },
+          "args": {
+           "type": "object",
+           "additionalProperties": {},
+           "description": "Arguments passed to the function."
+          },
+          "returnType": {
+           "type": "string",
+           "enum": [
+            "string",
+            "number",
+            "boolean",
+            "array",
+            "object",
+            "any",
+            "void"
+           ],
+           "default": "boolean"
+          }
+         },
+         "required": [
+          "call",
+          "args"
+         ],
+         "additionalProperties": false,
+         "description": "REF:common_types.json#/$defs/FunctionCall|Invokes a named function on the client."
+        }
+       ],
+       "description": "Name of the advisor: bind to name in the get_advisor result"
+      },
+      "specialisation": {
+       "anyOf": [
+        {
+         "$ref": "#/properties/advisorName/anyOf/0"
+        },
+        {
+         "$ref": "#/properties/advisorName/anyOf/1"
+        },
+        {
+         "$ref": "#/properties/advisorName/anyOf/2"
+        }
+       ],
+       "description": "Specialisation: bind to specialisation in the get_advisor result"
+      },
+      "slots": {
+       "anyOf": [
+        {
+         "type": "array",
+         "items": {
+          "type": "object",
+          "properties": {
+           "start": {
+            "type": "string"
+           },
+           "end": {
+            "type": "string"
+           }
+          },
+          "required": [
+           "start",
+           "end"
+          ],
+          "additionalProperties": false
+         }
+        },
+        {
+         "$ref": "#/properties/advisorName/anyOf/1"
+        }
+       ],
+       "description": "Slots: bind to the get_appointment_slots result"
+      }
+     },
+     "required": [
+      "component",
+      "advisorName",
+      "slots"
+     ]
+    }
+   ]
+  }
+ }
+}

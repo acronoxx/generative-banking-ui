@@ -1,4 +1,4 @@
-
+from uuid import uuid4
 from datetime import datetime, timezone
 
 from fastapi import HTTPException
@@ -190,11 +190,12 @@ def review_dispute(
     payload: DisputeReview
 ):
     try:
-        # Verify assignment inside the same DB transaction.
-        require_assigned_customer(db, user, customer_id)
+        # Verify advisor permissions.
+        require_assigned_customer(
+            db, user, customer_id
+        )
 
-        # Lock customer row to serialize reassignment and review
-        # when reassignment uses the same locking convention.
+        # Lock the customer.
         customer = db.scalar(
             select(Customer)
             .where(
@@ -205,8 +206,12 @@ def review_dispute(
         )
 
         if customer is None:
-            raise HTTPException(404, "Customer not found")
+            raise HTTPException(
+                404,
+                "Customer not found"
+            )
 
+        # Lock the dispute to prevent concurrent refunds.
         dispute = db.scalar(
             select(TransactionDispute)
             .where(
@@ -217,14 +222,19 @@ def review_dispute(
         )
 
         if dispute is None:
-            raise HTTPException(404, "Dispute not found")
+            raise HTTPException(
+                404,
+                "Dispute not found"
+            )
 
+        # Closed disputes cannot be modified.
         if dispute.status in ("approved", "rejected"):
             raise HTTPException(
                 409,
                 "This dispute is already closed"
             )
 
+        # A dispute must be reviewed before closure.
         if (
             dispute.status == "pending"
             and payload.status in ("approved", "rejected")
@@ -234,6 +244,15 @@ def review_dispute(
                 "Dispute must be under review before closure"
             )
 
+        # Automatically refund approved disputes.
+        if payload.status == "approved":
+            refund_disputed_transaction(
+                db=db,
+                dispute=dispute,
+                user=user
+            )
+
+        # Update dispute information.
         dispute.status = payload.status
         dispute.advisor_comment = payload.advisor_comment
         dispute.reviewed_by = user.id
@@ -250,10 +269,136 @@ def review_dispute(
             )
         )
 
+        # Commit all changes atomically.
         db.commit()
         db.refresh(dispute)
+
         return dispute
 
     except Exception:
         db.rollback()
         raise
+def refund_disputed_transaction(
+    db: Session,
+    dispute: TransactionDispute,
+    user: User
+):
+    # The dispute must already be locked by the caller.
+    if dispute.refund_transaction_id is not None:
+        raise HTTPException(
+            409,
+            "This dispute has already been refunded"
+        )
+
+    # Retrieve and lock the original transaction.
+    transaction = db.scalar(
+        select(BankTransaction)
+        .where(
+            BankTransaction.id == dispute.transaction_id
+        )
+        .with_for_update()
+    )
+
+    if transaction is None:
+        raise HTTPException(
+            404,
+            "Original transaction not found"
+        )
+
+    if transaction.status != "completed":
+        raise HTTPException(
+            409,
+            "Original transaction is not completed"
+        )
+
+    if transaction.type not in (
+        "card_payment",
+        "direct_debit",
+        "withdrawal",
+        "transfer_out",
+        "bank_fee"
+    ):
+        raise HTTPException(
+            409,
+            "This transaction cannot be refunded"
+        )
+
+    if transaction.amount <= 0:
+        raise HTTPException(
+            409,
+            "Invalid refund amount"
+        )
+
+    # Retrieve and lock the customer's account.
+    account = db.scalar(
+        select(Account)
+        .where(
+            Account.id == transaction.account_id,
+            Account.customer_id == dispute.customer_id
+        )
+        .with_for_update()
+    )
+
+    if account is None:
+        raise HTTPException(
+            404,
+            "Customer account not found"
+        )
+
+    if account.status != "active":
+        raise HTTPException(
+            409,
+            "Account is not active"
+        )
+
+    if account.currency != transaction.currency:
+        raise HTTPException(
+            409,
+            "Currency mismatch"
+        )
+
+    now = datetime.now(timezone.utc)
+    reference = f"REF-{uuid4().hex}"
+
+    # Credit the customer's account.
+    account.balance += transaction.amount
+
+    # Create the refund transaction.
+    refund = BankTransaction(
+        account_id=account.id,
+        type="refund",
+        amount=transaction.amount,
+        currency=transaction.currency,
+        description=(
+            f"Refund for disputed transaction "
+            f"{transaction.id}"
+        ),
+        merchant=None,
+        reference=reference,
+        transaction_date=now,
+        booked_at=now,
+        status="completed",
+        category_id=None,
+        card_id=None
+    )
+
+    db.add(refund)
+    db.flush()
+
+    # Link the dispute to the refund transaction.
+    dispute.refund_transaction_id = refund.id
+
+    create_audit_log(
+        db=db,
+        event_type="dispute_refunded",
+        user_id=user.id,
+        description=(
+            f"Dispute ID: {dispute.id}; "
+            f"Original transaction ID: {transaction.id}; "
+            f"Refund transaction ID: {refund.id}; "
+            f"Amount: {transaction.amount} "
+            f"{transaction.currency}"
+        )
+    )
+
+    return refund

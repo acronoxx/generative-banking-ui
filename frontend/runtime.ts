@@ -16,7 +16,9 @@ const PORT = Number(process.env.RUNTIME_PORT ?? 4000);
 
 const runtime = new CopilotRuntime({
     agents: { default: new HttpAgent({ url: AGENT_URL }) },
-    a2ui: {},
+    // A2UI processing on, but without the generate_a2ui tool that CopilotKit would add to the
+    // agent (a sub-agent that copies the figures): our agent has its own show_interface tool.
+    a2ui: { injectA2UITool: false },
 });
 
 const app = express();

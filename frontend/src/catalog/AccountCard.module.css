@@ -1,0 +1,44 @@
+/* White card with a coloured top border, as the account cards of the accounts module */
+.account {
+  min-width: 220px;
+  border-top: 3px solid var(--color-purple-dark);
+}
+
+.savings {
+  border-top-color: var(--catalog-orange);
+}
+
+.savings .icon {
+  background: var(--catalog-orange-light);
+  color: var(--catalog-orange);
+}
+
+.joint {
+  border-top-color: var(--catalog-teal);
+}
+
+.joint .icon {
+  background: var(--catalog-teal-light);
+  color: var(--catalog-teal);
+}
+
+.type {
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.balance {
+  margin-top: 8px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -.4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.iban {
+  margin-top: 6px;
+  color: var(--color-muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}

@@ -7,13 +7,16 @@ this module only configures it.
 from datetime import date
 from pathlib import Path
 
+from copilotkit import CopilotKitMiddleware
 from langchain.agents import create_agent
 from langchain_core.tools import BaseTool
 from langchain_openai import ChatOpenAI
 from langgraph.graph.state import CompiledStateGraph
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
 
 import config
+import ui
 
 PROMPT_FILE = Path(__file__).with_name("prompt.md")
 
@@ -28,7 +31,7 @@ TITLE_LENGTH = 60
 
 
 def build_model() -> ChatOpenAI:
-    """Create the chat model, reached through the IMT gateway (OpenAI-compatible).
+    """Create the chat model.
 
     The gateway expects the key both as API key and as "subscription-key" query parameter.
     Reasoning effort "none", as the entry luna_none of the LLM benchmark (branch llm-benchmark):
@@ -72,13 +75,22 @@ def build_agent(tools: list[BaseTool]) -> CompiledStateGraph:
         tools: banking tools discovered on the backend MCP server (tools.load_backend_tools);
             an empty list until the backend exposes them.
 
+    The model also gets ui.show_interface, to display an interface built with the page
+    components (A2UI). Middlewares, in this order: CopilotKitMiddleware (adds the tools
+    declared by the page, if any, and handles their calls), then ui.catalog_prompt (adds the
+    page components and the named tool results to the system prompt of each model call).
+    The page catalog itself is put in state["ag-ui"] by ag-ui-langgraph (see ui.page_catalog).
     The checkpointer keeps the history of each conversation, identified by its thread_id
     (InMemorySaver: lost when the agent restarts).
-    To add later: ui.show_interface, and the middlewares CopilotKitMiddleware then ui.catalog_prompt.
     """
+    # The context entries sent by the page (ag_ui Context objects) are saved with each conversation.
+    # LangGraph only reads back the types it knows as safe, plus the ones listed here: without this,
+    # it warns on every message, and a future version will refuse to read them.
+    serde = JsonPlusSerializer(allowed_msgpack_modules=[("ag_ui._generated.models", "Context")])
     return create_agent(
         model=build_model(),
-        tools=tools,
+        tools=[*tools, ui.show_interface],
         system_prompt=load_prompt(),
-        checkpointer=InMemorySaver(),
+        middleware=[CopilotKitMiddleware(), ui.catalog_prompt],
+        checkpointer=InMemorySaver(serde=serde),
     )

@@ -1,0 +1,44 @@
+/* As the offer cards of the insurance module: purple top border, price on the right */
+.product {
+  border-top: 2px solid var(--color-purple-dark);
+}
+
+.heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.type {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--color-purple-light);
+  color: var(--color-purple);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.fee {
+  display: grid;
+  justify-items: end;
+  margin-left: auto;
+}
+
+.fee small {
+  color: var(--color-muted);
+  font-size: 11px;
+}
+
+.fee strong {
+  color: var(--color-purple-dark);
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+
+.description {
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}

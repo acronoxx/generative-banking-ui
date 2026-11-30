@@ -1,4 +1,3 @@
-
 from datetime import datetime
 
 from sqlalchemy import (
@@ -17,7 +16,13 @@ class TransactionDispute(Base):
     transaction_id: Mapped[int] = mapped_column(
         ForeignKey("transactions.id"),
         nullable=False,
-        index=True
+        unique=True
+    )
+
+    refund_transaction_id: Mapped[int | None] = mapped_column(
+        ForeignKey("transactions.id"),
+        nullable=True,
+        unique=True
     )
 
     customer_id: Mapped[int] = mapped_column(
@@ -62,5 +67,14 @@ class TransactionDispute(Base):
         nullable=False
     )
 
-    transaction = relationship("BankTransaction")
+    transaction = relationship(
+        "BankTransaction",
+        foreign_keys=[transaction_id]
+    )
+
+    refund_transaction = relationship(
+        "BankTransaction",
+        foreign_keys=[refund_transaction_id]
+    )
+
     customer = relationship("Customer")

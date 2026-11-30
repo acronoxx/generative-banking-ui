@@ -5,6 +5,7 @@ export type IconName =
   | 'card-lock' | 'check' | 'chevron-down' | 'close' | 'file'
   | 'help' | 'lightbulb' | 'paperclip' | 'plus' | 'search' | 'transfer' | 'user'
   | 'shield' | 'phone' | 'password' | 'edit' | 'download' | 'camera' | 'calendar' | 'mail' | 'bell' | 'card'
+  | 'wallet' | 'savings' | 'copy' | 'filter' | 'clock' | 'receipt' | 'more' | 'back'
 
 const paths: Record<IconName, ReactNode> = {
   shield: <path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5l8-3Zm-4 9 3 3 5-5" />,
@@ -34,6 +35,14 @@ const paths: Record<IconName, ReactNode> = {
   search: <><circle cx="10" cy="10" r="6" /><path d="m15 15 6 6" /></>,
   transfer: <><path d="M2 6h19m-4-4 4 4-4 4M22 18H3m4-4-4 4 4 4" /><circle cx="11" cy="12" r="4" /></>,
   user: <><circle cx="12" cy="7" r="4" /><path d="M5 21v-2a7 7 0 0 1 14 0v2" /></>,
+  wallet: <><path d="M4 6.5h15a2 2 0 0 1 2 2v11H4a2 2 0 0 1-2-2V5a3 3 0 0 1 3-3h13v4" /><path d="M21 11h-5a2 2 0 0 0 0 4h5" /><path d="M16 13h.01" /></>,
+  savings: <><path d="M4 8h14a3 3 0 0 1 3 3v8H4a3 3 0 0 1-3-3v-5a3 3 0 0 1 3-3Zm2 0V5a2 2 0 0 1 2-2h7" /><path d="M17 13h.01M5 19v2m12-2v2" /></>,
+  copy: <><rect x="8" y="8" width="13" height="13" rx="2" /><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3" /></>,
+  filter: <path d="M3 5h18l-7 8v5l-4 3v-8L3 5Z" />,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  receipt: <path d="M5 2 7 4l2-2 3 2 3-2 2 2 2-2v20l-2-2-3 2-3-2-3 2-2-2-2 2V2Zm4 7h6m-6 4h8m-8 4h5" />,
+  more: <><circle cx="5" cy="12" r="1" /><circle cx="12" cy="12" r="1" /><circle cx="19" cy="12" r="1" /></>,
+  back: <path d="m15 18-6-6 6-6M9 12h12" />,
 }
 
 type IconProps = SVGProps<SVGSVGElement> & { name: IconName; size?: number }

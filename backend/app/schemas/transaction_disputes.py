@@ -1,4 +1,3 @@
-
 from datetime import datetime
 from typing import Literal
 
@@ -35,6 +34,7 @@ class DisputeReview(BaseModel):
         "approved",
         "rejected"
     ]
+
     advisor_comment: str = Field(
         min_length=5,
         max_length=2000
@@ -44,6 +44,7 @@ class DisputeReview(BaseModel):
 class DisputeResponse(BaseModel):
     id: int
     transaction_id: int
+    refund_transaction_id: int | None = None
     customer_id: int
     reason: str
     description: str

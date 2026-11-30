@@ -18,7 +18,11 @@ def get_user_by_email(db: Session, email: str) -> User | None:
         .where(
             or_(
                 Customer.email == email,
-                Advisor.email == email
+                Advisor.email == email,
+                (
+                    (User.role == "admin")
+                    & (User.username == email)
+                )
             )
         )
     )
@@ -72,8 +76,6 @@ def authenticate_user(db: Session, email: str, pin: str):
                 detail="Too many login attempts"
             )
 
-        # Vérification du PIN
-        print("PIN VALID:", verify_user_pin(user, pin))
         if not verify_user_pin(user, pin):
             user.app_pin_failed_attempts += 1
 
