@@ -57,12 +57,12 @@ def execute_transfer(
             )
             .on_conflict_do_nothing(
                 constraint="uq_transfer_user_key"
-            )
+            ).returning(TransferRequest.id)
         )
 
-        result = db.execute(stmt)
+        inserted_id = db.execute(stmt).scalar_one_or_none()
 
-        if result.rowcount == 0:
+        if inserted_id is None:
             existing = db.scalar(
                 select(TransferRequest).where(
                     TransferRequest.user_id == user.id,
