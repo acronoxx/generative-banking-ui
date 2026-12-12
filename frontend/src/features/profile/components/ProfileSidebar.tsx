@@ -12,9 +12,9 @@ const links: { id: string; label: string; icon: IconName }[] = [
   { id: 'alertes', label: 'Alertes & Notifications', icon: 'bell' },
 ]
 
-type Props = { advisor: BankingAdvisor | null; section: string; onUnavailable: () => void }
+type Props = { advisor: BankingAdvisor | null; section: string; onUnavailable: () => void; onAdvisor: () => void }
 
-export function ProfileSidebar({ advisor, section, onUnavailable }: Props) {
+export function ProfileSidebar({ advisor, section, onUnavailable, onAdvisor }: Props) {
   return (
     <aside className={styles.sidebar} aria-label="Navigation du profil et conseiller">
       <nav className={`${styles.panel} ${styles.navigation}`} aria-label="Rubriques du profil">
@@ -46,8 +46,8 @@ export function ProfileSidebar({ advisor, section, onUnavailable }: Props) {
             <div><h3>{advisor.name}</h3><p>{advisor.role}</p><p>{advisor.agency}</p></div>
           </div>
           <div className={styles.buttonRow}>
-            <button type="button" className={styles.softButton} onClick={onUnavailable}><Icon name="calendar" size={16} />Rendez-vous</button>
-            <button type="button" className={styles.button} onClick={onUnavailable}><Icon name="mail" size={16} />Message</button>
+            <button type="button" className={styles.softButton} onClick={onAdvisor}><Icon name="calendar" size={16} />Rendez-vous</button>
+            <button type="button" className={styles.button} onClick={onAdvisor}><Icon name="mail" size={16} />Message</button>
           </div>
         </> : <p className={styles.muted}>Aucun conseiller affecté à ce profil.</p>}
       </section>

@@ -29,7 +29,13 @@ export function ProfileOverview({ profile, onUnavailable }: { profile: UserProfi
         {accounts.map((account) => <div className={styles.summary} key={account.id}>
           <h3 className={styles.eyebrow}>{account.kind === 'current' ? 'Compte principal' : 'Épargne liée'}</h3>
           <strong>{account.name}</strong>
-          <p className={account.maskedNumber ? styles.mono : undefined}>{account.maskedNumber ?? account.description}</p>
+          <p className={styles.mono}>
+  {account.maskedNumber}
+</p>
+
+<p>
+  Solde : <strong>{account.description}</strong>
+</p>
         </div>)}
         {accounts.length === 0 && <p className={styles.muted}>Aucun compte associé.</p>}
         <div className={styles.summary}>

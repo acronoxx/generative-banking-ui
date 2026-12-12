@@ -252,7 +252,7 @@ def make_pin_hash(username):
     salt = hashlib.sha256(username.encode()).hexdigest()[:32]
     digest = hashlib.pbkdf2_hmac(
         "sha256",
-        b"synthetic-demo-pin",
+        b"123456",
         salt.encode(),
         100_000,
     ).hex()

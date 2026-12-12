@@ -10,7 +10,7 @@ import { createCopilotExpressHandler } from "@copilotkit/runtime/v2/express";
 import express from "express";
 
 // Variables from the .env file (see .env.example)
-process.loadEnvFile();
+try { process.loadEnvFile(); } catch (error) { if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error; }
 const AGENT_URL = process.env.AGENT_URL ?? "http://127.0.0.1:8001/";
 const PORT = Number(process.env.RUNTIME_PORT ?? 4000);
 

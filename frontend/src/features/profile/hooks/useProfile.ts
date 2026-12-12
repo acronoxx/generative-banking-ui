@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { getUserProfile } from '../data/profile.repository'
 import type { ProfileContact, UserProfile } from '../types'
+import { useAuth } from "../../../auth/AuthContext";
 
 type ProfileState =
   | { status: 'loading' }
@@ -8,18 +9,40 @@ type ProfileState =
   | { status: 'ready'; profile: UserProfile | null }
 
 export function useProfile() {
+  const { token } = useAuth();
   const [state, setState] = useState<ProfileState>({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    const controller = new AbortController()
-    getUserProfile(controller.signal).then((profile) => {
-      if (!controller.signal.aborted) setState({ status: 'ready', profile })
-    }).catch(() => {
-      if (!controller.signal.aborted) setState({ status: 'error' })
+  if (!token) {
+    setState({ status: "ready", profile: null });
+    return;
+  }
+
+  const controller = new AbortController();
+
+  setState({ status: "loading" });
+
+  getUserProfile(token, controller.signal)
+    .then(profile => {
+      if (!controller.signal.aborted) {
+        setState({
+          status: "ready",
+          profile,
+        });
+      }
     })
-    return () => controller.abort()
-  }, [attempt])
+    .catch(error => {
+      console.error("Profile API error:", error);
+
+      if (!controller.signal.aborted) {
+        setState({ status: "error" });
+      }
+    });
+
+  return () => controller.abort();
+
+}, [attempt, token]);
 
   function retry() {
     setState({ status: 'loading' })

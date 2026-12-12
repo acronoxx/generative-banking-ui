@@ -4,7 +4,7 @@ import styles from './ProfileSections.module.css'
 
 type Props = { card: BankCard | null; limit: PaymentLimit | null; preferences: CustomerPreferences; onUnavailable: () => void }
 
-export function BankingPreferences({ card, limit, preferences, onUnavailable }: Props) {
+export function BankingPreferences({ card, limit, onUnavailable }: Props) {
   const currency = limit?.currency ?? 'EUR'
   return (
     <section id="comptes" tabIndex={-1} className={styles.panel} aria-labelledby="preferences-title">
@@ -25,10 +25,21 @@ export function BankingPreferences({ card, limit, preferences, onUnavailable }: 
         <div className={styles.innerCard}>
           <div className={styles.between}><h3>Options de la carte {card?.name ?? 'bancaire'}</h3>{card && <span className={styles.mono}>**** {card.lastFour}</span>}</div>
           {card ? <dl className={styles.options}>
-            <div><dt>Paiement sans contact :</dt><dd className={styles.status}>{preferences.contactless ? `● Activé (max. ${formatMoney(preferences.contactlessLimit, currency)})` : 'Désactivé'}</dd></div>
-            <div><dt>Paiements à l’étranger :</dt><dd className={styles.status}>● {preferences.internationalZone}</dd></div>
-            <div><dt>Paiements sur Internet (3D Secure) :</dt><dd>{preferences.onlinePayments ? 'Actif' : 'Inactif'}</dd></div>
-          </dl> : <p className={styles.muted}>Aucune carte associée.</p>}
+  <div>
+    <dt>Paiement sans contact :</dt>
+    <dd>Non renseigné</dd>
+  </div>
+
+  <div>
+    <dt>Paiements à l’étranger :</dt>
+    <dd>Non renseigné</dd>
+  </div>
+
+  <div>
+    <dt>Paiements sur Internet :</dt>
+    <dd>Non renseigné</dd>
+  </div>
+</dl> : <p className={styles.muted}>Aucune carte associée.</p>}
           <div className={`${styles.cardActions} ${styles.between}`}>
             <button type="button" className={`text-button ${styles.danger}`} onClick={onUnavailable}>Opposition temporaire</button>
             <button type="button" className="text-button" onClick={onUnavailable}>Paramètres carte →</button>

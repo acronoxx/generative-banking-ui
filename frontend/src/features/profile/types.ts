@@ -53,6 +53,7 @@ export interface SecuritySettings {
 }
 
 export interface BankingAdvisor {
+  email?: string
   name: string
   initials: string
   role: string

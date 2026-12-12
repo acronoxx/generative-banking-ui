@@ -4,6 +4,9 @@ Run from this folder: python main.py (the backend MCP server must already be run
 """
 
 import asyncio
+import hashlib
+import httpx
+from fastapi import HTTPException
 
 import uvicorn
 from ag_ui.core.types import RunAgentInput
@@ -52,18 +55,36 @@ def create_app() -> FastAPI:
 
     @app.post("/")
     async def run_agent(input_data: RunAgentInput, request: Request):
-        # Clone per request: LangGraphAgent keeps per-run state on the instance
+
+        # Clone per request
         run = agent.clone()
         token = read_session_token(request)
-        encoder = EventEncoder(accept=request.headers.get("accept"))
+        if not token:
+            raise HTTPException(status_code=401, detail="Authentication required")
+        async with httpx.AsyncClient(timeout=10) as client:
+            me = await client.get(config.BACKEND_MCP_URL.split("/mcp")[0] + "/auth/me", headers={"Authorization": token})
+        if me.status_code != 200 or me.json().get("role") != "customer":
+            raise HTTPException(status_code=403, detail="Customer access required")
+        # Scope the server-side checkpoint to the authenticated session.
+        input_data = input_data.model_copy(update={"thread_id": hashlib.sha256((token + ":" + input_data.thread_id).encode()).hexdigest()})
+        encoder = EventEncoder(
+            accept=request.headers.get("accept")
+        )
 
         async def events():
-            # Set here, in the context that runs the agent (the response is streamed later)
-            SESSION_TOKEN.set(token)
-            async for event in run.run(input_data):
-                yield encoder.encode(event)
+            context_token = SESSION_TOKEN.set(token)
 
-        return StreamingResponse(events(), media_type=encoder.get_content_type())
+            try:
+                async for event in run.run(input_data):
+                    yield encoder.encode(event)
+
+            finally:
+                SESSION_TOKEN.reset(context_token)
+
+        return StreamingResponse(
+            events(),
+            media_type=encoder.get_content_type()
+        )
 
     @app.post("/title")
     async def conversation_title(body: TitleRequest) -> dict[str, str]:
@@ -75,4 +96,4 @@ def create_app() -> FastAPI:
 
 
 if __name__ == "__main__":
-    uvicorn.run(create_app(), host="127.0.0.1", port=config.AGENT_PORT)
+    uvicorn.run(create_app(), host="0.0.0.0", port=config.AGENT_PORT)

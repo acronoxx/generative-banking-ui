@@ -9,9 +9,24 @@ import { AppointmentPicker } from './AppointmentPicker'
 import { ProductCard } from './ProductCard'
 import { SpendingChart } from './SpendingChart'
 import { TransactionList } from './TransactionList'
+import { TransferConfirmation } from "./TransferConfirmation";
+import { CardManagement } from "./CardManagement";
+import { TransactionDispute } from "./TransactionDispute";
 
 // TransferConfirmation (old integration 8a1ca42) left out until login and the transfer flow are settled
-const BANKING = { AccountCard, TransactionList, SpendingChart, ProductCard, AppointmentPicker }
+import { TransferForm, CardPicker, DisputePicker, SubscriptionForm } from "./BankingForms";
+
+const BANKING = {
+  TransferForm, CardPicker, DisputePicker, SubscriptionForm,
+  AccountCard,
+  TransactionList,
+  SpendingChart,
+  ProductCard,
+  AppointmentPicker,
+  TransferConfirmation,
+  CardManagement,
+  TransactionDispute,
+};
 
 // Basic components kept for the layout (the full basic catalog weighs ~54 KB in the prompt)
 const BASIC = ['Column', 'Row', 'Card', 'Text', 'Divider']

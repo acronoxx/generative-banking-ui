@@ -1,0 +1,16 @@
+{$SITE_ADDRESS:http://localhost} {
+  handle_path /bank-api/* {
+    @private path /mcp /mcp/* /docs /redoc /openapi.json /advisors/* /audit-logs/*
+    respond @private 404
+    reverse_proxy backend:8000
+  }
+  @runtime path /api/copilotkit /api/copilotkit/* /api/title
+  handle @runtime {
+    reverse_proxy runtime:4000
+  }
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+}

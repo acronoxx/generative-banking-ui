@@ -1,0 +1,63 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: generative_banking_ui
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U postgres -d generative_banking_ui']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    environment:
+      DB_HOST: db
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: sh -c 'alembic upgrade head && python -m uvicorn backend.app.main:app --host 0.0.0.0 --port 8000'
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  agent:
+    build:
+      context: .
+      dockerfile: Dockerfile.python
+    working_dir: /app/agents/agent_01
+    env_file: agents/agent_01/.env
+    environment:
+      BACKEND_MCP_URL: http://backend:8000/mcp/
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: python main.py
+  runtime:
+    build:
+      context: frontend
+      dockerfile: Dockerfile.runtime
+    environment:
+      AGENT_URL: http://agent:8001/
+      RUNTIME_PORT: 4000
+    depends_on: [agent]
+  web:
+    build: frontend
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-http://localhost}
+    ports: ['${BIND_ADDRESS:-127.0.0.1}:80:80', '${BIND_ADDRESS:-127.0.0.1}:443:443']
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [runtime, backend]
+volumes:
+  pgdata:
+  caddy_data:
+  caddy_config:

@@ -1,5 +1,9 @@
 // Title route of the CopilotKit runtime (runtime.ts), on the same server as /api/copilotkit
-const TITLE_URL = new URL("/api/title", import.meta.env.VITE_RUNTIME_URL);
+const RUNTIME_URL =
+  import.meta.env.VITE_RUNTIME_URL ||
+  "http://localhost:4000/api/copilotkit";
+
+const TITLE_URL = new URL("/api/title", new URL(RUNTIME_URL, window.location.origin));
 
 /**
  * Ask for a short title summarizing the first message of a conversation

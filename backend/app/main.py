@@ -17,12 +17,30 @@ from backend.app.api.subscription_updates import (
 from backend.app.api.transaction_disputes import (
     router as transaction_disputes_router
 )
+from contextlib import asynccontextmanager
+from backend.app.mcp.server import mcp
+from fastapi.middleware.cors import CORSMiddleware
 
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    async with mcp.session_manager.run():
+        yield
 
 app = FastAPI(
     title="Generative Banking API",
     description="Backend bancaire du projet Sopra Steria",
     version="1.0.0",
+    lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 app.include_router(auth_router)
 app.include_router(accounts_router)
@@ -45,4 +63,4 @@ def health_check():
         "status": "ok",
         "service": "generative-banking-api"
     }
-
+app.mount("/mcp", mcp.streamable_http_app())
